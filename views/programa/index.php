@@ -10,10 +10,12 @@
             <h1 style="font-size: 28px; font-weight: 700; color: #1f2937; margin: 0 0 4px;">Programas de Formación</h1>
             <p style="font-size: 14px; color: #6b7280; margin: 0;">Gestiona los programas académicos del SENA</p>
         </div>
+        <?php if ($_SESSION['usuario_rol'] === 'Administrador'): ?>
         <a href="<?php echo BASE_PATH; ?>programa/create" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 8px;">
             <i data-lucide="plus" style="width: 18px; height: 18px;"></i>
             Nuevo Programa
         </a>
+        <?php endif; ?>
     </div>
 
     <!-- Alert Messages -->
@@ -125,7 +127,9 @@
                         <td colspan="5" style="text-align: center; padding: 60px 20px; color: #6b7280;">
                             <div style="font-size: 48px; margin-bottom: 16px;">📚</div>
                             <p style="margin: 0 0 16px; font-size: 16px;">No hay programas registrados</p>
-                            <a href="<?php echo BASE_PATH; ?>programa/create" class="btn btn-primary btn-sm">Crear Primer Programa</a>
+                            <?php if ($_SESSION['usuario_rol'] === 'Administrador'): ?>
+                                <a href="<?php echo BASE_PATH; ?>programa/create" class="btn btn-primary btn-sm">Crear Primer Programa</a>
+                            <?php endif; ?>
                         </td>
                     </tr>
                     <?php else: ?>
@@ -178,7 +182,7 @@
     
     // Función para confirmar eliminación
     function confirmarProgramaEliminacion(id) {
-        if (confirm(`¿Está seguro de eliminar este ${tipo}?`)) {
+        if (confirm('¿Está seguro de eliminar este programa?')) {
             window.location.href = `<?php echo BASE_PATH; ?>programa/delete/${id}`;
         }
     }

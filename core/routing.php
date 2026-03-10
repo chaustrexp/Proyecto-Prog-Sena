@@ -40,7 +40,7 @@ if (!$isAuthRoute && isset($_SESSION['usuario_rol'])) {
         
         // Reglas restrictivas para el Instructor
         if ($rol === 'Instructor') {
-            $modulosPermitidos = ['instructor_dashboard', 'auth', 'index', 'index.php'];
+            $modulosPermitidos = ['dashboard', 'instructor_dashboard', 'auth', 'index', 'index.php'];
             $accesoPermitido = in_array($requestModule, $modulosPermitidos) || 
                               ($requestModule === 'asignacion' && $requestAction === 'getCalendar') || 
                               (empty($requestModule));
@@ -56,7 +56,8 @@ if (!$isAuthRoute && isset($_SESSION['usuario_rol'])) {
             $modulosPermitidos = [
                 'dashboard', 'auth', 'index', 'index.php',
                 'ficha', 'asignacion', 'detalle_asignacion', 
-                'instru_competencia', 'competencia_programa'
+                'instru_competencia', 'competencia_programa',
+                'programa'
             ];
             
             $accesoPermitido = in_array($requestModule, $modulosPermitidos) || empty($requestModule);

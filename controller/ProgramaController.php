@@ -17,7 +17,7 @@ class ProgramaController extends BaseController {
      * Listar todos los programas
      */
     public function index() {
-        verificarRol(['Administrador']);
+        verificarRol(['Administrador', 'Coordinador']);
         $pageTitle = 'Gestión de Programas';
         $registros = $this->model->getAll();
         $mensaje = $this->getFlashMessage();
@@ -29,6 +29,7 @@ class ProgramaController extends BaseController {
      * Mostrar formulario de creación
      */
     public function create() {
+        verificarRol(['Administrador']);
         $pageTitle = 'Nuevo Programa';
         $titulos = $this->tituloModel->getAll();
         
@@ -39,6 +40,7 @@ class ProgramaController extends BaseController {
      * Guardar nuevo programa
      */
     public function store() {
+        verificarRol(['Administrador']);
         if (!$this->isMethod('POST')) {
             $this->redirect(BASE_PATH . 'programa/create');
             return;
