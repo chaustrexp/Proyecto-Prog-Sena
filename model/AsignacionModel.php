@@ -85,8 +85,8 @@ class AsignacionModel {
      */
     public function create($data) {
         $stmt = $this->db->prepare("
-            INSERT INTO asignacion (instructor_inst_id, instructor_id, asig_fecha_ini, asig_fecha_fin, ficha_fich_id, ambiente_amb_id, competencia_comp_id) 
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO asignacion (instructor_inst_id, asig_fecha_ini, asig_fecha_fin, ficha_fich_id, ambiente_amb_id, competencia_comp_id) 
+            VALUES (?, ?, ?, ?, ?, ?)
         ");
         
         // Obtener fechas y horas
@@ -101,7 +101,6 @@ class AsignacionModel {
         
         return $stmt->execute([
             $data['instructor_inst_id'] ?? $data['instructor_id'] ?? null,
-            $data['usuario_id'] ?? null, // Nuevo instructor_id (usuarios.id)
             $fecha_ini,
             $fecha_fin_dt,
             $data['ficha_id'] ?? $data['ficha_fich_id'],
@@ -113,7 +112,7 @@ class AsignacionModel {
     public function update($id, $data) {
         $stmt = $this->db->prepare("
             UPDATE asignacion 
-            SET instructor_inst_id = ?, instructor_id = ?, asig_fecha_ini = ?, asig_fecha_fin = ?, ficha_fich_id = ?, ambiente_amb_id = ?, competencia_comp_id = ?
+            SET instructor_inst_id = ?, asig_fecha_ini = ?, asig_fecha_fin = ?, ficha_fich_id = ?, ambiente_amb_id = ?, competencia_comp_id = ?
             WHERE asig_id = ?
         ");
         
@@ -129,7 +128,6 @@ class AsignacionModel {
         
         return $stmt->execute([
             $data['instructor_inst_id'] ?? $data['instructor_id'] ?? null,
-            $data['usuario_id'] ?? null, // Nuevo instructor_id (usuarios.id)
             $fecha_ini,
             $fecha_fin_dt,
             $data['ficha_id'] ?? $data['ficha_fich_id'],
@@ -253,36 +251,36 @@ class AsignacionModel {
     }
 
     public function countFichasByInstructor($instructor_id) {
-        $stmt = $this->db->prepare("SELECT COUNT(DISTINCT ficha_fich_id) as total FROM asignacion WHERE instructor_id = ? OR instructor_inst_id = ?");
-        $stmt->execute([$instructor_id, $instructor_id]);
+        $stmt = $this->db->prepare("SELECT COUNT(DISTINCT ficha_fich_id) as total FROM asignacion WHERE instructor_inst_id = ?");
+        $stmt->execute([$instructor_id]);
         return $stmt->fetch()['total'];
     }
 
     public function countByInstructor($instructor_id) {
         error_log("DASHBOARD_DEBUG_MODEL: countByInstructor called with instructor_id: {$instructor_id}");
-        $stmt = $this->db->prepare("SELECT COUNT(*) as total FROM asignacion WHERE instructor_id = ? OR instructor_inst_id = ?");
-        $stmt->execute([$instructor_id, $instructor_id]);
+        $stmt = $this->db->prepare("SELECT COUNT(*) as total FROM asignacion WHERE instructor_inst_id = ?");
+        $stmt->execute([$instructor_id]);
         return $stmt->fetch()['total'];
     }
 
     public function countActivasByInstructor($instructor_id) {
         $hoy = date('Y-m-d H:i:s');
-        $stmt = $this->db->prepare("SELECT COUNT(*) as total FROM asignacion WHERE (instructor_id = ? OR instructor_inst_id = ?) AND asig_fecha_ini <= ? AND asig_fecha_fin >= ?");
-        $stmt->execute([$instructor_id, $instructor_id, $hoy, $hoy]);
+        $stmt = $this->db->prepare("SELECT COUNT(*) as total FROM asignacion WHERE instructor_inst_id = ? AND asig_fecha_ini <= ? AND asig_fecha_fin >= ?");
+        $stmt->execute([$instructor_id, $hoy, $hoy]);
         return $stmt->fetch()['total'];
     }
 
     public function countFinalizadasByInstructor($instructor_id) {
         $hoy = date('Y-m-d H:i:s');
-        $stmt = $this->db->prepare("SELECT COUNT(*) as total FROM asignacion WHERE (instructor_id = ? OR instructor_inst_id = ?) AND asig_fecha_fin < ?");
-        $stmt->execute([$instructor_id, $instructor_id, $hoy]);
+        $stmt = $this->db->prepare("SELECT COUNT(*) as total FROM asignacion WHERE instructor_inst_id = ? AND asig_fecha_fin < ?");
+        $stmt->execute([$instructor_id, $hoy]);
         return $stmt->fetch()['total'];
     }
 
     public function countNoActivasByInstructor($instructor_id) {
         $hoy = date('Y-m-d H:i:s');
-        $stmt = $this->db->prepare("SELECT COUNT(*) as total FROM asignacion WHERE (instructor_id = ? OR instructor_inst_id = ?) AND asig_fecha_ini > ?");
-        $stmt->execute([$instructor_id, $instructor_id, $hoy]);
+        $stmt = $this->db->prepare("SELECT COUNT(*) as total FROM asignacion WHERE instructor_inst_id = ? AND asig_fecha_ini > ?");
+        $stmt->execute([$instructor_id, $hoy]);
         return $stmt->fetch()['total'];
     }
 
@@ -297,11 +295,11 @@ class AsignacionModel {
             LEFT JOIN programa p ON f.programa_prog_id = p.prog_codigo
             LEFT JOIN ambiente amb ON a.ambiente_amb_id = amb.amb_id
             LEFT JOIN competencia c ON a.competencia_comp_id = c.comp_id
-            WHERE a.instructor_id = ? OR a.instructor_inst_id = ?
+            WHERE a.instructor_inst_id = ?
             ORDER BY a.asig_fecha_ini DESC
             LIMIT ?
         ");
-        $stmt->execute([$instructor_id, $instructor_id, $limit]);
+        $stmt->execute([$instructor_id, $limit]);
         return $stmt->fetchAll();
     }
 }

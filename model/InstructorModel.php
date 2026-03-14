@@ -58,24 +58,8 @@ class InstructorModel {
     
     public function create($data) {
         $stmt = $this->db->prepare("
-            INSERT INTO instructor (inst_nombres, inst_apellidos, inst_correo, inst_telefono, centro_formacion_cent_id, inst_estado) 
-            VALUES (?, ?, ?, ?, ?, ?)
-        ");
-        return $stmt->execute([
-            $data['inst_nombres'],
-            $data['inst_apellidos'],
-            $data['inst_correo'],
-            $data['inst_telefono'],
-            $data['centro_formacion_cent_id'],
-            $data['inst_estado'] ?? 'Activo'
-        ]);
-    }
-    
-    public function update($id, $data) {
-        $stmt = $this->db->prepare("
-            UPDATE instructor 
-            SET inst_nombres = ?, inst_apellidos = ?, inst_correo = ?, inst_telefono = ?, centro_formacion_cent_id = ?, inst_estado = ?
-            WHERE inst_id = ?
+            INSERT INTO instructor (inst_nombres, inst_apellidos, inst_correo, inst_telefono, centro_formacion_cent_id, inst_estado, password) 
+            VALUES (?, ?, ?, ?, ?, ?, ?)
         ");
         return $stmt->execute([
             $data['inst_nombres'],
@@ -84,8 +68,31 @@ class InstructorModel {
             $data['inst_telefono'],
             $data['centro_formacion_cent_id'],
             $data['inst_estado'] ?? 'Activo',
-            $id
+            isset($data['inst_password']) && !empty($data['inst_password']) ? password_hash($data['inst_password'], PASSWORD_DEFAULT) : password_hash('123456', PASSWORD_DEFAULT)
         ]);
+    }
+    
+    public function update($id, $data) {
+        $sql = "UPDATE instructor SET inst_nombres = ?, inst_apellidos = ?, inst_correo = ?, inst_telefono = ?, centro_formacion_cent_id = ?, inst_estado = ?";
+        $params = [
+            $data['inst_nombres'],
+            $data['inst_apellidos'],
+            $data['inst_correo'],
+            $data['inst_telefono'],
+            $data['centro_formacion_cent_id'],
+            $data['inst_estado'] ?? 'Activo'
+        ];
+
+        if (isset($data['inst_password']) && !empty($data['inst_password'])) {
+            $sql .= ", password = ?";
+            $params[] = password_hash($data['inst_password'], PASSWORD_DEFAULT);
+        }
+
+        $sql .= " WHERE inst_id = ?";
+        $params[] = $id;
+
+        $stmt = $this->db->prepare($sql);
+        return $stmt->execute($params);
     }
     
     public function delete($id) {

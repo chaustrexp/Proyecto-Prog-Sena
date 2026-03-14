@@ -1,11 +1,5 @@
 <?php
-/**
- * Vista: Crear Nueva Asignación
- * Incluye validaciones en tiempo real CU-01/02/03 para el rol Coordinador.
- *
- * Datos disponibles: $fichas, $instructores, $ambientes, $competencias
- */
-
+// Vista: Crear Asignación (Premium Administrative View)
 $old = $_SESSION['old_input'] ?? [];
 unset($_SESSION['old_input']);
 $errorMsg   = $_SESSION['error']   ?? '';   unset($_SESSION['error']);
@@ -13,298 +7,387 @@ $warningMsg = $_SESSION['warning'] ?? '';   unset($_SESSION['warning']);
 $errors     = $_SESSION['errors']  ?? [];   unset($_SESSION['errors']);
 ?>
 
-<div class="main-content" style="padding: 24px;">
-    <?php if ($errorMsg): ?>
-        <div class="alert alert-error" style="margin-bottom: 20px;">
-            ❌ <?= htmlspecialchars($errorMsg) ?>
-        </div>
-    <?php endif; ?>
-    <?php if ($warningMsg): ?>
-        <div class="alert alert-warning" style="margin-bottom: 20px;">
-            ⚠️ <?= htmlspecialchars($warningMsg) ?>
-        </div>
-    <?php endif; ?>
-    <?php if (!empty($errors)): ?>
-        <div class="alert alert-error" style="margin-bottom: 20px;">
-            ❌
-            <ul style="margin:0;padding-left:16px;">
-                <?php foreach($errors as $e): ?><li><?= htmlspecialchars($e) ?></li><?php endforeach; ?>
-            </ul>
-        </div>
-    <?php endif; ?>
+<style>
+    :root {
+        --sena-green: #39A900;
+        --sena-dark-green: #2e7d32;
+        --slate-900: #0f172a;
+        --slate-800: #1e293b;
+        --slate-700: #334155;
+        --slate-500: #64748b;
+        --white: #ffffff;
+    }
 
-    <div class="form-container" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 32px; max-width: 800px; margin: 0 auto; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-        <div style="margin-bottom: 24px; border-bottom: 1px solid #e5e7eb; padding-bottom: 16px;">
-            <h2 style="font-size: 24px; font-weight: 700; color: #1f2937; margin: 0 0 8px;">Nueva Asignación</h2>
-            <p style="color: #6b7280; font-size: 14px; margin: 0;">Complete los campos para asignar una competencia a un instructor.</p>
-        </div>
+    .premium-creation-wrapper {
+        background: #f8fafc;
+        min-height: 100vh;
+        padding-bottom: 80px;
+    }
 
-        <form method="POST" id="asigForm" action="<?= BASE_PATH ?>asignacion/crear">
+    /* Hero */
+    .creation-hero {
+        background: linear-gradient(135deg, #064e3b 0%, #39A900 100%);
+        padding: 60px 40px;
+        border-radius: 0 0 40px 40px;
+        color: white;
+        margin-bottom: 40px;
+    }
+
+    .hero-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 32px;
+    }
+
+    .hero-icon {
+        width: 80px;
+        height: 80px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px dashed rgba(255, 255, 255, 0.2);
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--sena-green);
+    }
+
+    .hero-text h1 {
+        font-size: 36px;
+        font-weight: 950;
+        margin: 0;
+        letter-spacing: -1.5px;
+        color: white !important;
+    }
+
+    /* Form Layout */
+    .form-content-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    .premium-card {
+        background: white;
+        border-radius: 32px;
+        padding: 40px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        border: 1px solid #eef2f6;
+        margin-bottom: 32px;
+    }
+
+    .card-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 18px;
+        font-weight: 850;
+        color: var(--slate-800);
+        margin-bottom: 30px;
+    }
+
+    .card-heading i {
+        color: var(--sena-green);
+        background: #f0fdf4;
+        padding: 8px;
+        border-radius: 12px;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+        margin-bottom: 24px;
+    }
+
+    .field-wrap { display: flex; flex-direction: column; gap: 10px; }
+    .field-label { font-size: 11px; font-weight: 800; color: var(--slate-500); text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .premium-input, .premium-select {
+        width: 100%;
+        padding: 16px;
+        background: #f8fafc;
+        border: 2px solid #f1f5f9;
+        border-radius: 18px;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--slate-800);
+        transition: all 0.3s ease;
+    }
+
+    .premium-input:focus, .premium-select:focus {
+        border-color: var(--sena-green);
+        background: white;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(57, 169, 0, 0.05);
+    }
+
+    /* Feedback Alerts */
+    .val-feedback {
+        margin-top: 10px;
+        padding: 12px 16px;
+        border-radius: 14px;
+        font-size: 13px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .val-success { background: #f0fdf4; color: #166534; border: 1px solid #dcfce7; }
+    .val-warning { background: #fffbeb; color: #92400e; border: 1px solid #fef3c7; }
+    .val-danger { background: #fef2f2; color: #991b1b; border: 1px solid #fee2e2; }
+
+    .btn-save-assignment {
+        background: var(--sena-green);
+        color: white;
+        padding: 20px 48px;
+        border-radius: 20px;
+        font-weight: 800;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 10px 25px rgba(57, 169, 0, 0.2);
+    }
+
+    .btn-save-assignment:disabled {
+        background: #cbd5e1;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+    .btn-save-assignment:not(:disabled):hover {
+        background: var(--sena-dark-green);
+        transform: translateY(-2px);
+    }
+
+    .spinner-sena {
+        width: 16px; height: 16px; border: 2px solid #39A900; border-top-color: transparent;
+        border-radius: 50%; animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+
+<div class="main-content premium-creation-wrapper">
+    <div class="creation-hero fade-in">
+        <div class="hero-container">
+            <div class="hero-icon animate-up" style="animation-delay: 0.1s;"><i data-lucide="calendar-plus" style="width: 40px; height: 40px;"></i></div>
+            <div class="hero-text animate-up" style="animation-delay: 0.2s;">
+                <h1>Nueva Asignación</h1>
+                <p>Planifique la programación académica vinculando recursos y competencias.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-content-container">
+        <?php if ($errorMsg || !empty($errors)): ?>
+            <div class="val-feedback val-danger animate-up" style="margin-bottom: 30px; padding: 20px;">
+                <i data-lucide="alert-octagon"></i>
+                <div style="font-weight: 800;">
+                    <?php echo htmlspecialchars($errorMsg); ?>
+                    <?php foreach($errors as $e): ?> <div>• <?php echo htmlspecialchars($e); ?></div> <?php endforeach; ?>
+                </div>
+            </div>
+        <?php endif; ?>
+
+        <form method="POST" id="asigForm" action="<?php echo BASE_PATH; ?>asignacion/crear">
             <input type="hidden" name="instructor_inst_id" id="hidden_inst_id">
 
-            <div class="form-group" style="margin-bottom: 20px;">
-                <label for="ficha_id" style="display: block; font-weight: 600; font-size: 14px; color: #374151; margin-bottom: 8px;">Ficha de Formación *</label>
-                <select name="ficha_id" id="ficha_id" class="form-control" required onchange="onFichaChange(this.value)" style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px;">
-                    <option value="">— Seleccione una ficha —</option>
-                    <?php foreach ($fichas as $f): ?>
-                        <option value="<?= htmlspecialchars($f['fich_id']) ?>"
-                                data-programa="<?= htmlspecialchars($f['prog_denominacion'] ?? '') ?>"
-                                <?= ($old['ficha_id'] ?? '') == $f['fich_id'] ? 'selected' : '' ?>>
-                            Ficha <?= str_pad(htmlspecialchars($f['fich_id']), 7, '0', STR_PAD_LEFT) ?>
-                            — <?= htmlspecialchars($f['prog_denominacion'] ?? 'Sin programa') ?>
-                            (<?= htmlspecialchars($f['fich_jornada'] ?? '') ?>)
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-                <div id="ficha-info" style="font-size:12px;color:#6b7280;margin-top:6px;" hidden>
-                    📚 Programa: <strong id="ficha-programa"></strong>
+            <!-- Card 1: Contexto Académico -->
+            <div class="premium-card animate-up" style="animation-delay: 0.3s;">
+                <div class="card-heading"><i data-lucide="book-open"></i> Contexto Académico</div>
+                <div class="form-row">
+                    <div class="field-wrap">
+                        <label class="field-label">Ficha de Formación</label>
+                        <select name="ficha_id" id="ficha_id" class="premium-select" required onchange="v_onFichaChange(this.value)">
+                            <option value="">Seleccione una ficha...</option>
+                            <?php foreach ($fichas as $f): ?>
+                                <option value="<?php echo $f['fich_id']; ?>" data-programa="<?php echo htmlspecialchars($f['prog_denominacion'] ?? ''); ?>">
+                                    Ficha <?php echo str_pad($f['fich_id'], 7, '0', STR_PAD_LEFT); ?> — <?php echo htmlspecialchars($f['prog_denominacion'] ?? ''); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <div id="v-ficha-extra" style="font-size: 12px; font-weight: 700; color: var(--sena-green); margin-top: 5px; display: none;">
+                            <i data-lucide="check-circle" style="width: 12px; display: inline; vertical-align: middle;"></i> PROGRAMA: <span id="v-prog-name"></span>
+                        </div>
+                    </div>
+                    <div class="field-wrap">
+                        <label class="field-label">Competencia a Desarrollar</label>
+                        <select name="competencia_id" id="competencia_id" class="premium-select" required>
+                            <option value="">Seleccione primero la ficha...</option>
+                        </select>
+                        <div id="v-comp-feedback"></div>
+                    </div>
                 </div>
             </div>
 
-            <div class="form-group" style="margin-bottom: 20px;">
-                <label for="competencia_id" style="display: block; font-weight: 600; font-size: 14px; color: #374151; margin-bottom: 8px;">Competencia a Asignar *</label>
-                <select name="competencia_id" id="competencia_id" class="form-control" required style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px;">
-                    <option value="">— Primero seleccione una ficha —</option>
-                    <?php foreach ($competencias as $c): ?>
-                        <option value="<?= htmlspecialchars($c['comp_id']) ?>"
-                                <?= ($old['competencia_id'] ?? '') == $c['comp_id'] ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($c['comp_nombre_corto']) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-                <div id="comp-status" style="margin-top:8px;"></div>
-            </div>
-
-            <div class="form-group" style="margin-bottom: 20px;">
-                <label for="instructor_id" style="display: block; font-weight: 600; font-size: 14px; color: #374151; margin-bottom: 8px;">Instructor *</label>
-                <select name="instructor_id" id="instructor_id" class="form-control" required onchange="onInstructorChange(this)" style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px;">
-                    <option value="">— Seleccione un instructor —</option>
-                    <?php foreach ($instructores as $i): ?>
-                        <?php
-                            $estado  = $i['inst_estado'] ?? 'Activo';
-                            $activo  = $estado === 'Activo';
-                        ?>
-                        <option value="<?= htmlspecialchars($i['inst_id']) ?>"
-                                data-estado="<?= htmlspecialchars($estado) ?>"
-                                <?= ($old['instructor_id'] ?? '') == $i['inst_id'] ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($i['inst_nombres'] . ' ' . $i['inst_apellidos']) ?> (<?= htmlspecialchars($estado) ?>)
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-                <div id="inst-status" style="margin-top:8px;"></div>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
-                <div class="form-group">
-                    <label style="display: block; font-weight: 600; font-size: 14px; color: #374151; margin-bottom: 8px;">Fecha Inicio *</label>
-                    <input type="date" name="fecha_inicio" id="fecha_inicio" class="form-control" required
-                           value="<?= htmlspecialchars($old['fecha_inicio'] ?? '') ?>"
-                           onchange="onFechaChange()" style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px;">
-                </div>
-                <div class="form-group">
-                    <label style="display: block; font-weight: 600; font-size: 14px; color: #374151; margin-bottom: 8px;">Fecha Fin *</label>
-                    <input type="date" name="fecha_fin" id="fecha_fin" class="form-control" required
-                           value="<?= htmlspecialchars($old['fecha_fin'] ?? '') ?>"
-                           onchange="onFechaChange()" style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px;">
-                </div>
-                <div class="form-group">
-                    <label style="display: block; font-weight: 600; font-size: 14px; color: #374151; margin-bottom: 8px;">Hora Inicio</label>
-                    <input type="time" name="hora_inicio" id="hora_inicio" class="form-control"
-                           value="<?= htmlspecialchars($old['hora_inicio'] ?? '07:00') ?>"
-                           onchange="onFechaChange()" style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px;">
-                </div>
-                <div class="form-group">
-                    <label style="display: block; font-weight: 600; font-size: 14px; color: #374151; margin-bottom: 8px;">Hora Fin</label>
-                    <input type="time" name="hora_fin" id="hora_fin" class="form-control"
-                           value="<?= htmlspecialchars($old['hora_fin'] ?? '22:00') ?>"
-                           onchange="onFechaChange()" style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px;">
+            <!-- Card 2: Cronograma -->
+            <div class="premium-card animate-up" style="animation-delay: 0.4s;">
+                <div class="card-heading"><i data-lucide="clock"></i> Franja de Ejecución</div>
+                <div class="form-row">
+                    <div class="field-wrap">
+                        <label class="field-label">Rango de Fechas</label>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                            <input type="date" name="fecha_inicio" id="fecha_inicio" class="premium-input" required onchange="v_triggerAvailability()">
+                            <input type="date" name="fecha_fin" id="fecha_fin" class="premium-input" required onchange="v_triggerAvailability()">
+                        </div>
+                    </div>
+                    <div class="field-wrap">
+                        <label class="field-label">Horario (Inicio - Fin)</label>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                            <input type="time" name="hora_inicio" id="hora_inicio" class="premium-input" value="07:00" onchange="v_triggerAvailability()">
+                            <input type="time" name="hora_fin" id="hora_fin" class="premium-input" value="22:00" onchange="v_triggerAvailability()">
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <div class="form-group" style="margin-bottom: 28px;">
-                <label for="ambiente_id" style="display: block; font-weight: 600; font-size: 14px; color: #374151; margin-bottom: 8px;">Ambiente de Formación</label>
-                <select name="ambiente_id" id="ambiente_id" class="form-control" onchange="onAmbienteChange(this.value)" style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px;">
-                    <option value="">— Sin ambiente específico —</option>
-                    <?php foreach ($ambientes as $a): ?>
-                        <option value="<?= htmlspecialchars($a['amb_id']) ?>"
-                                <?= ($old['ambiente_id'] ?? '') == $a['amb_id'] ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($a['amb_nombre']) ?>
-                            <?php if (!empty($a['sede_nombre'])): ?>(<?= htmlspecialchars($a['sede_nombre']) ?>)<?php endif; ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-                <div id="amb-status" style="margin-top:8px;"></div>
+            <!-- Card 3: Recursos -->
+            <div class="premium-card animate-up" style="animation-delay: 0.5s;">
+                <div class="card-heading"><i data-lucide="users"></i> Recursos Asignados</div>
+                <div class="form-row">
+                    <div class="field-wrap">
+                        <label class="field-label">Instructor a Cargo</label>
+                        <select name="instructor_id" id="instructor_id" class="premium-select" required onchange="v_onInstructorChange(this)">
+                            <option value="">Seleccione instructor...</option>
+                            <?php foreach ($instructores as $i): ?>
+                                <option value="<?php echo $i['inst_id']; ?>" data-estado="<?php echo $i['inst_estado'] ?? 'Activo'; ?>">
+                                    <?php echo htmlspecialchars($i['inst_nombres'] . ' ' . $i['inst_apellidos']); ?> (<?php echo $i['inst_estado'] ?? 'Activo'; ?>)
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <div id="v-inst-feedback"></div>
+                    </div>
+                    <div class="field-wrap">
+                        <label class="field-label">Ambiente de Formación</label>
+                        <select name="ambiente_id" id="ambiente_id" class="premium-select" onchange="v_onAmbienteChange(this.value)">
+                            <option value="">Sin ambiente específico...</option>
+                            <?php foreach ($ambientes as $a): ?>
+                                <option value="<?php echo $a['amb_id']; ?>">
+                                    <?php echo htmlspecialchars($a['amb_nombre']); ?> <?php if(!empty($a['sede_nombre'])) echo "(".htmlspecialchars($a['sede_nombre']).")"; ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <div id="v-amb-feedback"></div>
+                    </div>
+                </div>
             </div>
 
-            <div class="btn-group" style="display: flex; gap: 12px; margin-top: 24px;">
-                <button type="submit" class="btn btn-primary" id="btnGuardar" style="padding: 10px 24px; background: #39A900; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">
-                    Guardar Asignación
+            <div class="animate-up" style="display: flex; justify-content: flex-end; gap: 16px; margin-bottom: 100px; animation-delay: 0.6s;">
+                <a href="<?php echo BASE_PATH; ?>asignacion" style="text-decoration: none; padding: 20px 40px; border-radius: 20px; background: #f1f5f9; color: var(--slate-500); font-weight: 800;">Cancelar</a>
+                <button type="submit" id="v-submit-btn" class="btn-save-assignment">
+                    <i data-lucide="save"></i> Confirmar Programación
                 </button>
-                <a href="<?= BASE_PATH ?>asignacion/index" class="btn btn-secondary" style="padding: 10px 24px; background: #f3f4f6; color: #374151; text-decoration: none; border: 1px solid #d1d5db; border-radius: 8px; font-weight: 600;">Cancelar</a>
             </div>
         </form>
     </div>
 </div>
 
 <script>
-const BASE_PATH = '<?= BASE_PATH ?>';
-let instTimer = null, ambTimer = null;
+    const API_BASE = '<?php echo BASE_PATH; ?>';
+    let instTimer, ambTimer;
 
-/* ──────────────────────────────────────────────────────────────────────────
-   CU-04 / CU-02: Al cambiar la ficha, cargar competencias pendientes
-────────────────────────────────────────────────────────────────────────── */
-function onFichaChange(fichaId) {
-    const fichaSelect = document.getElementById('ficha_id');
-    const opt       = fichaSelect.options[fichaSelect.selectedIndex];
-    const programa  = opt?.dataset?.programa || '';
-    const infoEl    = document.getElementById('ficha-info');
-    const progEl    = document.getElementById('ficha-programa');
-    const compSel   = document.getElementById('competencia_id');
-    const compStatus = document.getElementById('comp-status');
+    function v_onFichaChange(fid) {
+        const sel = document.getElementById('ficha_id');
+        const opt = sel.options[sel.selectedIndex];
+        const prog = opt?.dataset?.programa;
+        
+        if (prog) {
+            document.getElementById('v-prog-name').textContent = prog;
+            document.getElementById('v-ficha-extra').style.display = 'block';
+        } else {
+            document.getElementById('v-ficha-extra').style.display = 'none';
+        }
 
-    if (programa) { progEl.textContent = programa; infoEl.hidden = false; }
-    else          { infoEl.hidden = true; }
+        const cSel = document.getElementById('competencia_id');
+        const cFed = document.getElementById('v-comp-feedback');
+        
+        if (!fid) {
+            cSel.innerHTML = '<option value="">Seleccione primero la ficha...</option>';
+            cFed.innerHTML = '';
+            return;
+        }
 
-    if (!fichaId) {
-        compSel.innerHTML = '<option value="">— Primero seleccione una ficha —</option>';
-        compStatus.innerHTML = '';
-        return;
-    }
-
-    compStatus.innerHTML = '<span class="val-spinner"></span> Cargando competencias...';
-    compSel.disabled = true;
-
-    fetch(`${BASE_PATH}asignacion/getCompetenciasPendientes?ficha_id=${fichaId}`)
-        .then(r => r.json())
-        .then(data => {
-            if (!data.ok) { compStatus.innerHTML = renderAlert('danger','❌',data.error||'Error al cargar competencias.'); return; }
-            const items = data.competencias || [];
-            compSel.innerHTML = '<option value="">— Seleccione competencia —</option>';
-            items.forEach(c => {
-                const opt = document.createElement('option');
-                opt.value = c.comp_id;
-                const tag = c.ya_asignada == 1
-                    ? '<span class="pending-tag cubierta">Ya asignada</span>'
-                    : '<span class="pending-tag pendiente">Pendiente</span>';
-                opt.text = (c.ya_asignada == 1 ? '🔒 ' : '✅ ') + c.comp_nombre_corto + (c.comp_norma ? ' [Norma: ' + c.comp_norma + ']' : '');
-                opt.dataset.asignada = c.ya_asignada;
-                if (c.ya_asignada == 1) opt.style.color = '#9ca3af';
-                compSel.appendChild(opt);
-            });
-            compSel.disabled = false;
-            const pendientes = items.filter(c => c.ya_asignada == 0).length;
-            const cubiertas  = items.filter(c => c.ya_asignada == 1).length;
-            compStatus.innerHTML = renderAlert('success', '📚',
-                `CU-02: ${pendientes} competencia(s) pendiente(s), ${cubiertas} ya asignada(s) para esta ficha.`);
-        })
-        .catch(() => compStatus.innerHTML = renderAlert('danger','❌','Error de conexión al cargar competencias.'))
-        .finally(() => compSel.disabled = false);
-}
-
-/* ──────────────────────────────────────────────────────────────────────────
-   CU-01: Al cambiar el instructor, validar estado y cruces
-────────────────────────────────────────────────────────────────────────── */
-function onInstructorChange(sel) {
-    const instId  = sel.value;
-    const estado  = sel.options[sel.selectedIndex]?.dataset?.estado || '';
-    const statusEl = document.getElementById('inst-status');
-    document.getElementById('hidden_inst_id').value = instId;
-
-    if (!instId) { statusEl.innerHTML = ''; return; }
-
-    // Feedback inmediato por estado en el dataset
-    if (estado && estado !== 'Activo') {
-        statusEl.innerHTML = renderAlert('danger','🔴',`CU-01: Este instructor está <strong>${estado}</strong> y no puede recibir asignaciones.`);
-        document.getElementById('competencia_id').closest('.cu-card').querySelector('.cu-badge').style.background = '#ef4444';
-        return;
-    }
-
-    validarInstructor();
-}
-
-function onFechaChange() {
-    validarInstructor();
-    onAmbienteChange(document.getElementById('ambiente_id').value);
-}
-
-function validarInstructor() {
-    const instId     = document.getElementById('instructor_id').value;
-    const statusEl   = document.getElementById('inst-status');
-    if (!instId) return;
-
-    const params = buildFechaParams();
-    clearTimeout(instTimer);
-    instTimer = setTimeout(() => {
-        statusEl.innerHTML = '<span class="val-spinner"></span> Verificando CU-01...';
-        fetch(`${BASE_PATH}asignacion/validarInstructor?instructor_id=${instId}&${params}`)
+        cFed.innerHTML = `<div class="val-feedback val-warning"><div class="spinner-sena"></div> Cargando competencias CU-02...</div>`;
+        
+        fetch(`${API_BASE}asignacion/getCompetenciasPendientes?ficha_id=${fid}`)
             .then(r => r.json())
             .then(data => {
-                if (!data.activo) {
-                    statusEl.innerHTML = renderAlert('danger','🔴','CU-01: ' + (data.mensaje || 'Instructor inactivo.'));
-                } else if (data.cruces && data.cruces.length > 0) {
-                    const c = data.cruces[0];
-                    statusEl.innerHTML = renderAlert('warning','⚠️',
-                        `CU-01: Cruce de horario detectado — Ficha ${c.ficha_numero||'?'}, `
-                        + `${c.fecha_inicio||''} ${c.hora_inicio||''} – ${c.hora_fin||''}.`);
-                } else {
-                    statusEl.innerHTML = renderAlert('success','✅','CU-01: Instructor <strong>' + (data.nombre||'') + '</strong> disponible y activo.');
-                }
+                if(!data.ok) throw new Error();
+                cSel.innerHTML = '<option value="">Seleccione competencia...</option>';
+                data.competencias.forEach(c => {
+                    const o = document.createElement('option');
+                    o.value = c.comp_id;
+                    o.text = (c.ya_asignada == 1 ? '🔒 ' : '✅ ') + c.comp_nombre_corto;
+                    if(c.ya_asignada == 1) o.style.color = '#94a3b8';
+                    cSel.appendChild(o);
+                });
+                const p = data.competencias.filter(c => c.ya_asignada == 0).length;
+                cFed.innerHTML = `<div class="val-feedback val-success"><i data-lucide="check"></i> CU-02: Encontradas ${p} competencias pendientes.</div>`;
+                if(typeof lucide !== 'undefined') lucide.createIcons();
             })
-            .catch(() => statusEl.innerHTML = '');
-    }, 500);
-}
+            .catch(() => cFed.innerHTML = `<div class="val-feedback val-danger">Error al cargar datos académicos.</div>`);
+    }
 
-/* ──────────────────────────────────────────────────────────────────────────
-   CU-03: Al cambiar el ambiente o fechas, verificar disponibilidad
-────────────────────────────────────────────────────────────────────────── */
-function onAmbienteChange(ambId) {
-    const statusEl = document.getElementById('amb-status');
-    if (!ambId) { statusEl.innerHTML = ''; return; }
+    function v_onInstructorChange(sel) {
+        const id = sel.value;
+        const est = sel.options[sel.selectedIndex]?.dataset?.estado;
+        const fed = document.getElementById('v-inst-feedback');
+        document.getElementById('hidden_inst_id').value = id;
 
-    const params = buildFechaParams();
-    clearTimeout(ambTimer);
-    ambTimer = setTimeout(() => {
-        statusEl.innerHTML = '<span class="val-spinner"></span> Verificando disponibilidad (CU-03)...';
-        fetch(`${BASE_PATH}asignacion/checkAmbiente?ambiente_id=${encodeURIComponent(ambId)}&${params}`)
-            .then(r => r.json())
-            .then(data => {
-                if (data.disponible) {
-                    statusEl.innerHTML = renderAlert('success','✅','CU-03: Ambiente disponible en la franja seleccionada.');
-                } else {
-                    const c = data.conflictos ? data.conflictos[0] : null;
-                    statusEl.innerHTML = renderAlert('danger','🔴',
-                        `CU-03: ${data.mensaje}` +
-                        (c ? ` (Instructor: ${c.instructor_nombre||'?'}, ${c.hora_inicio||''}–${c.hora_fin||''})` : ''));
-                }
-            })
-            .catch(() => statusEl.innerHTML = '');
-    }, 500);
-}
+        if (!id) { fed.innerHTML = ''; return; }
+        if (est !== 'Activo') {
+            fed.innerHTML = `<div class="val-feedback val-danger"><i data-lucide="x-circle"></i> CU-01: Instructor INACTIVO.</div>`;
+            if(typeof lucide !== 'undefined') lucide.createIcons();
+            return;
+        }
+        v_checkInstructorAvailability();
+    }
 
-/* ──────────────────────────────────────────────────────────────────────────
-   Helpers
-────────────────────────────────────────────────────────────────────────── */
-function buildFechaParams() {
-    const fi = document.getElementById('fecha_inicio').value;
-    const ff = document.getElementById('fecha_fin').value;
-    const hi = document.getElementById('hora_inicio').value;
-    const hf = document.getElementById('hora_fin').value;
-    return `fecha_inicio=${fi}&fecha_fin=${ff}&hora_inicio=${hi}&hora_fin=${hf}`;
-}
+    function v_triggerAvailability() {
+        v_checkInstructorAvailability();
+        v_onAmbienteChange(document.getElementById('ambiente_id').value);
+    }
 
-function renderAlert(type, icon, msg) {
-    return `<div class="val-alert ${type}"><span class="val-icon">${icon}</span><span>${msg}</span></div>`;
-}
+    function v_checkInstructorAvailability() {
+        const id = document.getElementById('instructor_id').value;
+        const fed = document.getElementById('v-inst-feedback');
+        if (!id) return;
 
-// Si hay old_input, dispara las validaciones al cargar
-document.addEventListener('DOMContentLoaded', () => {
-    const fichaVal = document.getElementById('ficha_id').value;
-    if (fichaVal) onFichaChange(fichaVal);
-    const instVal = document.getElementById('instructor_id').value;
-    if (instVal) validarInstructor();
-    const ambVal = document.getElementById('ambiente_id').value;
-    if (ambVal) onAmbienteChange(ambVal);
-});
+        clearTimeout(instTimer);
+        instTimer = setTimeout(() => {
+            const p = `fecha_inicio=${document.getElementById('fecha_inicio').value}&fecha_fin=${document.getElementById('fecha_fin').value}&hora_inicio=${document.getElementById('hora_inicio').value}&hora_fin=${document.getElementById('hora_fin').value}`;
+            fed.innerHTML = `<div class="val-feedback val-warning"><div class="spinner-sena"></div> Validando CU-01...</div>`;
+            fetch(`${API_BASE}asignacion/validarInstructor?instructor_id=${id}&${p}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (!data.activo) fed.innerHTML = `<div class="val-feedback val-danger">CU-01: INACTIVO</div>`;
+                    else if (data.cruces.length) fed.innerHTML = `<div class="val-feedback val-danger"><i data-lucide="alert-triangle"></i> CU-01: Cruce con Ficha ${data.cruces[0].ficha_numero}</div>`;
+                    else fed.innerHTML = `<div class="val-feedback val-success"><i data-lucide="check"></i> CU-01: Disponible</div>`;
+                    if(typeof lucide !== 'undefined') lucide.createIcons();
+                });
+        }, 600);
+    }
+
+    function v_onAmbienteChange(aid) {
+        const fed = document.getElementById('v-amb-feedback');
+        if (!aid) { fed.innerHTML = ''; return; }
+
+        clearTimeout(ambTimer);
+        ambTimer = setTimeout(() => {
+            const p = `fecha_inicio=${document.getElementById('fecha_inicio').value}&fecha_fin=${document.getElementById('fecha_fin').value}&hora_inicio=${document.getElementById('hora_inicio').value}&hora_fin=${document.getElementById('hora_fin').value}`;
+            fed.innerHTML = `<div class="val-feedback val-warning"><div class="spinner-sena"></div> Validando CU-03...</div>`;
+            fetch(`${API_BASE}asignacion/checkAmbiente?ambiente_id=${aid}&${p}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.disponible) fed.innerHTML = `<div class="val-feedback val-success"><i data-lucide="check"></i> CU-03: Ambiente libre.</div>`;
+                    else fed.innerHTML = `<div class="val-feedback val-danger"><i data-lucide="x"></i> CU-03: Reservado por ${data.conflictos[0]?.instructor_nombre || 'otro'}.</div>`;
+                    if(typeof lucide !== 'undefined') lucide.createIcons();
+                });
+        }, 600);
+    }
+
+    if(typeof lucide !== 'undefined') lucide.createIcons();
 </script>
-
-<?php // Footer incluido por BaseController ?>

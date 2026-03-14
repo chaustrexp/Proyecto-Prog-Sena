@@ -94,6 +94,28 @@
     </div>
 </div>
 
+<style>
+    :root {
+        --sena-dark-green: #064e3b;
+        --slate-900: #0f172a;
+        --slate-800: #1e293b;
+        --slate-700: #334155;
+        --slate-500: #64748b;
+        --white: #ffffff;
+    }
+
+    .premium-list-container {
+        background: #f8fafc;
+        min-height: 100vh;
+        padding-bottom: 60px;
+    }
+
+    /* Hero Section */
+    .list-hero {
+        background: linear-gradient(135deg, #064e3b 0%, #39A900 100%);
+    }
+</style>
+
 <script>
     if (typeof lucide !== 'undefined') {
         lucide.createIcons();

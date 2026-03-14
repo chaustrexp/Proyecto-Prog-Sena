@@ -13,7 +13,6 @@
     RewriteCond %{REQUEST_URI} !^/exportacion_proyecto-main/api/
     RewriteCond %{REQUEST_URI} !^/exportacion_proyecto-main/assets/
     RewriteCond %{REQUEST_URI} !^/exportacion_proyecto-main/views/
-    RewriteCond %{REQUEST_URI} !^/exportacion_proyecto-main/verificar_conexion\.php
     
     # Redirigir todo lo demás al routing.php
     RewriteRule ^(.*)$ core/routing.php [QSA,L]

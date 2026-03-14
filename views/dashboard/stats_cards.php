@@ -1,69 +1,126 @@
-<!-- Estadísticas del Dashboard -->
-<div style="padding: 24px 32px;">
-    
+<!-- Estadísticas del Dashboard (Premium Redesign) -->
+<?php 
+$rol = $_SESSION['usuario_rol'] ?? $_SESSION['rol'] ?? 'Instructor';
+?>
+
+<style>
+    .stats-container-premium {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 20px;
+        padding: 0 40px;
+        margin-top: -30px;
+        margin-bottom: 40px;
+    }
+
+    .stat-card-premium {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(10px);
+        padding: 24px;
+        border-radius: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.03);
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .stat-card-premium:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.06);
+        border-color: var(--sena-green);
+    }
+
+    .stat-label-mini {
+        font-size: 10px;
+        font-weight: 800;
+        color: var(--slate-500);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 12px;
+    }
+
+    .stat-value-large {
+        font-size: 28px;
+        font-weight: 900;
+        color: var(--slate-800);
+        line-height: 1;
+    }
+
+    .stat-trend {
+        margin-top: 12px;
+        font-size: 11px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .trend-up { color: #10b981; }
+    .trend-neutral { color: #94a3b8; }
+</style>
+
+<div class="stats-container-premium">
     <?php 
-    $rol = $_SESSION['usuario_rol'] ?? $_SESSION['rol'] ?? 'Instructor';
-    
-    if ($rol === 'Instructor') {
-        include __DIR__ . '/roles/instructor_stats.php';
-    } elseif ($rol === 'Coordinador') {
-        include __DIR__ . '/roles/coordinator_stats.php';
-    } else {
-        // Vista Administrador (Vista global clásica)
+    $delay = 0.4;
     ?>
-    <!-- Estadísticas Administrador (8 tarjetas en una fila) -->
-    <div style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 16px; margin-bottom: 32px;">
-        
-        <!-- Programas -->
-        <div class="stat-card" style="background: white; padding: 16px; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
-            <div style="font-size: 10px; color: #9ca3af; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">PROGRAMAS</div>
-            <div style="display: flex; align-items: baseline; gap: 6px;">
-                <span style="font-size: 24px; font-weight: 800; color: #1f2937;"><?php echo $totalProgramas ?? 0; ?></span>
-                <span style="font-size: 12px; font-weight: 700; color: #10b981;">+2</span>
-            </div>
+    <?php if ($rol === 'Instructor'): ?>
+        <?php include __DIR__ . '/roles/instructor_stats.php'; ?>
+    <?php elseif ($rol === 'Coordinador'): ?>
+        <?php include __DIR__ . '/roles/coordinator_stats.php'; ?>
+    <?php else: ?>
+        <!-- Vista Administrador -->
+        <div class="stat-card-premium animate-up" style="animation-delay: <?php echo $delay; $delay += 0.1; ?>s;">
+            <span class="stat-label-mini">Programas</span>
+            <div class="stat-value-large"><?php echo $totalProgramas ?? 0; ?></div>
+            <div class="stat-trend trend-up"><i data-lucide="trending-up" style="width:12px;"></i> Activos</div>
         </div>
 
-        <!-- Fichas -->
-        <div class="stat-card" style="background: white; padding: 16px; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
-            <div style="font-size: 10px; color: #9ca3af; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">FICHAS</div>
-            <div style="font-size: 24px; font-weight: 800; color: #1f2937;"><?php echo $totalFichas ?? 0; ?></div>
+        <div class="stat-card-premium animate-up" style="animation-delay: <?php echo $delay; $delay += 0.1; ?>s;">
+            <span class="stat-label-mini">Fichas</span>
+            <div class="stat-value-large"><?php echo $totalFichas ?? 0; ?></div>
+            <div class="stat-trend trend-neutral">Registradas</div>
         </div>
 
-        <!-- Instructores -->
-        <div class="stat-card" style="background: white; padding: 16px; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
-            <div style="font-size: 10px; color: #9ca3af; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">INSTRUCTORES</div>
-            <div style="font-size: 24px; font-weight: 800; color: #1f2937;"><?php echo $totalInstructores ?? 0; ?></div>
+        <div class="stat-card-premium animate-up" style="animation-delay: <?php echo $delay; $delay += 0.1; ?>s;">
+            <span class="stat-label-mini">Instructores</span>
+            <div class="stat-value-large"><?php echo $totalInstructores ?? 0; ?></div>
+            <div class="stat-trend trend-up"><i data-lucide="users" style="width:12px;"></i> Personal</div>
         </div>
 
-        <!-- Ambientes -->
-        <div class="stat-card" style="background: white; padding: 16px; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
-            <div style="font-size: 10px; color: #9ca3af; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">AMBIENTES</div>
-            <div style="font-size: 24px; font-weight: 800; color: #1f2937;"><?php echo $totalAmbientes ?? 0; ?></div>
+        <div class="stat-card-premium animate-up" style="animation-delay: <?php echo $delay; $delay += 0.1; ?>s;">
+            <span class="stat-label-mini">Ambientes</span>
+            <div class="stat-value-large"><?php echo $totalAmbientes ?? 0; ?></div>
+            <div class="stat-trend trend-neutral">Disponibles</div>
         </div>
 
-        <!-- Asignaciones -->
-        <div class="stat-card" style="background: white; padding: 16px; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
-            <div style="font-size: 10px; color: #9ca3af; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">ASIGNACIONES</div>
-            <div style="font-size: 24px; font-weight: 800; color: #1f2937;"><?php echo $totalAsignaciones ?? 0; ?></div>
+        <div class="stat-card-premium animate-up" style="animation-delay: <?php echo $delay; $delay += 0.1; ?>s;">
+            <span class="stat-label-mini">Asignaciones</span>
+            <div class="stat-value-large"><?php echo $totalAsignaciones ?? 0; ?></div>
+            <div class="stat-trend trend-neutral">Totales</div>
         </div>
 
-        <!-- Activas -->
-        <div class="stat-card" style="background: white; padding: 16px; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
-            <div style="font-size: 10px; color: #9ca3af; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">ACTIVAS</div>
-            <div style="font-size: 24px; font-weight: 800; color: #10b981;"><?php echo $asignacionesActivas ?? 0; ?></div>
+        <div class="stat-card-premium" style="background: #f0fdf4; border-color: #dcfce7;">
+            <span class="stat-label-mini" style="color: #166534;">Activas</span>
+            <div class="stat-value-large" style="color: var(--sena-green);"><?php echo $asignacionesActivas ?? 0; ?></div>
+            <div class="stat-trend trend-up">En proceso</div>
         </div>
 
-        <!-- Finalizadas -->
-        <div class="stat-card" style="background: white; padding: 16px; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
-            <div style="font-size: 10px; color: #9ca3af; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">FINALIZADAS</div>
-            <div style="font-size: 24px; font-weight: 800; color: #1f2937;"><?php echo $asignacionesFinalizadas ?? 0; ?></div>
+        <div class="stat-card-premium animate-up" style="animation-delay: <?php echo $delay; $delay += 0.1; ?>s;">
+            <span class="stat-label-mini">Finalizadas</span>
+            <div class="stat-value-large"><?php echo $asignacionesFinalizadas ?? 0; ?></div>
+            <div class="stat-trend trend-neutral">Histórico</div>
         </div>
 
-        <!-- No Activas -->
-        <div class="stat-card" style="background: white; padding: 16px; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
-            <div style="font-size: 10px; color: #9ca3af; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">NO ACTIVAS</div>
-            <div style="font-size: 24px; font-weight: 800; color: #f59e0b;"><?php echo $asignacionesNoActivas ?? 0; ?></div>
+        <div class="stat-card-premium" style="background: #fffbeb; border-color: #fef3c7;">
+            <span class="stat-label-mini" style="color: #92400e;">Pendientes</span>
+            <div class="stat-value-large" style="color: #f59e0b;"><?php echo $asignacionesNoActivas ?? 0; ?></div>
+            <div class="stat-trend" style="color: #b45309;">Por iniciar</div>
         </div>
-    </div>
-    <?php } ?>
+    <?php endif; ?>
 </div>
+
+<script>
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+</script>

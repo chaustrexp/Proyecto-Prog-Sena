@@ -404,6 +404,13 @@ function isActive($path) {
                         <span class="nav-text">Visualizar Asignación</span>
                     </a>
                 </li>
+
+                <li class="nav-item">
+                    <a href="<?php echo BASE_PATH; ?>instructor/profile" class="nav-link <?php echo isActive('instructor/profile'); ?>">
+                        <i data-lucide="user-circle"></i>
+                        <span class="nav-text">Mi Perfil</span>
+                    </a>
+                </li>
             <?php endif; ?>
 </aside>
 

@@ -3,6 +3,20 @@
 // $asignaciones ya están disponibles
 ?>
 
+<style>
+    /* Container */
+    .premium-form-container {
+        background: #f8fafc;
+        min-height: 100vh;
+        padding-bottom: 60px;
+    }
+
+    /* Hero Section */
+    .form-hero {
+        background: linear-gradient(135deg, #064e3b 0%, #39A900 100%);
+    }
+</style>
+
 <div class="main-content">
     <div class="form-container">
         <h2>Crear Nuevo Detalle de Asignación</h2>

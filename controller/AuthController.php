@@ -40,10 +40,6 @@ class AuthController extends BaseController {
     /**
      * Procesar inicio de sesión
      */
-    /**
-     * Muestra la página de inicio de sesión.
-     * Si el usuario ya está autenticado, lo redirige al dashboard correspondiente.
-     */
     public function login() {
         if (!$this->isMethod('POST')) {
             $this->redirect(BASE_PATH . 'auth/index');
@@ -51,10 +47,9 @@ class AuthController extends BaseController {
 
         $email = $this->post('email');
         $password = $this->post('password');
-        $rol_seleccionado = $this->post('rol');
 
-        if (empty($email) || empty($password) || empty($rol_seleccionado)) {
-            $_SESSION['login_error'] = "Por favor, complete todos los campos incluyendo el rol.";
+        if (empty($email) || empty($password)) {
+            $_SESSION['login_error'] = "Por favor, complete todos los campos pertinentes.";
             $this->redirect(BASE_PATH . 'auth/index');
         }
 
@@ -62,35 +57,81 @@ class AuthController extends BaseController {
             require_once __DIR__ . '/../config/conexion.php';
             $db = Database::getInstance()->getConnection();
             
-            $stmt = $db->prepare("SELECT * FROM usuarios WHERE email = ? AND estado = 'Activo'");
-            $stmt->execute([$email]);
-            $usuario = $stmt->fetch();
+            $usuario = null;
+            $tabla_encontrada = '';
             
-            if ($usuario && password_verify($password, $usuario['password'])) {
-                // Verificar que el rol coincida
-                if ($usuario['rol'] !== $rol_seleccionado) {
-                    $_SESSION['login_error'] = "El usuario no tiene permisos de " . htmlspecialchars($rol_seleccionado) . ".";
+            // 1. Buscar en centro_formacion (Administrador)
+            $stmt = $db->prepare("SELECT cent_id as id, cent_nombre as nombre, correo as email, password, estado FROM centro_formacion WHERE correo = ?");
+            $stmt->execute([$email]);
+            $resultado = $stmt->fetch();
+            
+            if ($resultado) {
+                $usuario = $resultado;
+                $usuario['rol'] = 'Administrador';
+                $tabla_encontrada = 'centro_formacion';
+                $id_columna = 'cent_id';
+            } else {
+                // 2. Buscar en coordinacion
+                $stmt = $db->prepare("SELECT coord_id as id, coord_nombre as nombre, correo as email, password, estado FROM coordinacion WHERE correo = ?");
+                $stmt->execute([$email]);
+                $resultado = $stmt->fetch();
+                
+                if ($resultado) {
+                    $usuario = $resultado;
+                    $usuario['rol'] = 'Coordinador';
+                    $tabla_encontrada = 'coordinacion';
+                    $id_columna = 'coord_id';
+                } else {
+                    // 3. Buscar en instructor
+                    $stmt = $db->prepare("SELECT inst_id as id, CONCAT(inst_nombres, ' ', inst_apellidos) as nombre, inst_correo as email, password, estado FROM instructor WHERE inst_correo = ?");
+                    $stmt->execute([$email]);
+                    $resultado = $stmt->fetch();
+                    
+                    if ($resultado) {
+                        $usuario = $resultado;
+                        $usuario['rol'] = 'Instructor';
+                        $usuario['instructor_id'] = $resultado['id'];
+                        $tabla_encontrada = 'instructor';
+                        $id_columna = 'inst_id';
+                    }
+                }
+            }
+            
+            // Validar estado y contraseña
+            if ($usuario) {
+                if ($usuario['estado'] !== 'Activo') {
+                    $_SESSION['login_error'] = "El usuario se encuentra inactivo. Consulte con el administrador.";
                     $this->redirect(BASE_PATH . 'auth/index');
                 }
-
-                $_SESSION['usuario_id'] = $usuario['id'];
-                $_SESSION['usuario_nombre'] = $usuario['nombre'];
-                $_SESSION['usuario_email'] = $usuario['email'];
-                $_SESSION['usuario_rol'] = $usuario['rol'];
-                $_SESSION['instructor_id'] = $usuario['instructor_id'];
                 
-                // Variables redundantes para compatibilidad
-                $_SESSION['id'] = $usuario['id'];
-                $_SESSION['nombre'] = $usuario['nombre'];
-                $_SESSION['rol'] = $usuario['rol'];
-                
-                // Actualizar último acceso
-                $stmt = $db->prepare("UPDATE usuarios SET ultimo_acceso = NOW() WHERE id = ?");
-                $stmt->execute([$usuario['id']]);
-                
-                $this->redirect(BASE_PATH);
+                if (password_verify($password, $usuario['password'])) {
+                    
+                    // Iniciar variables de sesión
+                    $_SESSION['usuario_id'] = $usuario['id'];
+                    $_SESSION['usuario_nombre'] = $usuario['nombre'];
+                    $_SESSION['usuario_email'] = $usuario['email'];
+                    $_SESSION['usuario_rol'] = $usuario['rol'];
+                    
+                    if ($usuario['rol'] === 'Instructor') {
+                        $_SESSION['instructor_id'] = $usuario['id'];
+                    }
+                    
+                    // Variables redundantes para compatibilidad con el resto del sistema
+                    $_SESSION['id'] = $usuario['id'];
+                    $_SESSION['nombre'] = $usuario['nombre'];
+                    $_SESSION['rol'] = $usuario['rol'];
+                    
+                    // Actualizar último acceso en la tabla correspondiente
+                    $stmtUpdate = $db->prepare("UPDATE {$tabla_encontrada} SET ultimo_acceso = NOW() WHERE {$id_columna} = ?");
+                    $stmtUpdate->execute([$usuario['id']]);
+                    
+                    $this->redirect(BASE_PATH);
+                } else {
+                    $_SESSION['login_error'] = "Credenciales incorrectas.";
+                    $this->redirect(BASE_PATH . 'auth/index');
+                }
             } else {
-                $_SESSION['login_error'] = "Credenciales incorrectas o usuario inactivo.";
+                $_SESSION['login_error'] = "Credenciales incorrectas o usuario no existe.";
                 $this->redirect(BASE_PATH . 'auth/index');
             }
         } catch (Exception $e) {

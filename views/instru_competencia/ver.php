@@ -1,149 +1,193 @@
 <?php
-// Vista manejada por el controlador
-// $registro, $vigente, etc. ya están disponibles
+// Vista: Ver Detalle de Perfil Instructor (Premium View)
+$it = $registro ?? [];
+$isVigente = $vigente ?? false;
+$daysLeft = isset($vigencia) ? ceil((strtotime($vigencia) - strtotime($hoy)) / 86400) : 0;
 ?>
 
-<div class="main-content">
-    <div style="padding: 32px 32px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb;">
-        <div>
-            <h1 style="font-size: 28px; font-weight: 700; color: #1f2937; margin: 0 0 4px;">Detalle de Competencia</h1>
-            <p style="font-size: 14px; color: #6b7280; margin: 0;">Información completa de la competencia asignada</p>
-        </div>
-        <div class="btn-group">
-            <a href="<?php echo BASE_PATH; ?>instru_competencia/editar?id=<?php echo safeHtml($registro, 'inscomp_id'); ?>" class="btn btn-primary">
-                <i data-lucide="edit" style="width: 18px; height: 18px;"></i>
-                Editar
+<style>
+    :root {
+        --sena-green: #39A900;
+        --sena-dark-green: #2e7d32;
+        --slate-900: #0f172a;
+        --slate-800: #1e293b;
+        --slate-700: #334155;
+        --slate-500: #64748b;
+        --white: #ffffff;
+    }
+
+    .premium-profile-wrapper {
+        background: #f8fafc;
+        min-height: 100vh;
+        padding-bottom: 80px;
+    }
+
+    /* Hero */
+    .profile-hero {
+        background: <?php echo (($_SESSION['usuario_rol'] ?? $_SESSION['rol'] ?? '') === 'Coordinador') ? 'var(--sena-green)' : 'linear-gradient(135deg, #064e3b 0%, #39A900 100%)'; ?>;
+        padding: 60px 40px;
+        border-radius: 0 0 40px 40px;
+        color: white;
+        margin-bottom: 40px;
+    }
+
+    .hero-container {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .back-link {
+        color: #94a3b8;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 24px;
+    }
+
+    .hero-main { display: flex; justify-content: space-between; align-items: flex-end; }
+    .profile-title h1 { font-size: 36px; font-weight: 950; margin: 0; letter-spacing: -1.5px; }
+    .profile-title p { color: #94a3b8; margin: 5px 0 0; font-size: 16px; }
+
+    /* Layout */
+    .profile-content {
+        max-width: 1000px;
+        margin: -20px auto 0;
+        padding: 0 20px;
+        display: grid;
+        grid-template-columns: 1.8fr 1.2fr;
+        gap: 30px;
+    }
+
+    .status-ribbon {
+        background: white;
+        border-radius: 24px;
+        padding: 24px 30px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        border: 1px solid #eef2f6;
+        margin-bottom: 30px;
+    }
+
+    .status-icon-box {
+        width: 54px; height: 54px;
+        border-radius: 16px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 24px;
+    }
+
+    .vigente-theme { background: #f0fdf4; color: var(--sena-green); }
+    .vencido-theme { background: #fef2f2; color: #ef4444; }
+
+    .card-base {
+        background: white;
+        border-radius: 32px;
+        padding: 35px;
+        border: 1px solid #eef2f6;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.02);
+    }
+
+    .sec-label { font-size: 11px; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin-bottom: 20px; display: block; }
+
+    .detail-item { border-bottom: 1px solid #f1f5f9; padding: 20px 0; }
+    .detail-item:last-child { border: none; }
+    .item-label { font-size: 12px; font-weight: 700; color: #94a3b8; margin-bottom: 5px; display: block; }
+    .item-value { font-size: 16px; font-weight: 700; color: var(--slate-800); }
+
+    .btn-action-p {
+        width: 100%;
+        padding: 16px;
+        border-radius: 16px;
+        display: flex; align-items: center; justify-content: center;
+        gap: 10px; font-weight: 800; text-decoration: none;
+        margin-bottom: 12px;
+    }
+</style>
+
+<div class="main-content premium-profile-wrapper">
+    <div class="profile-hero">
+        <div class="hero-container">
+            <a href="<?php echo BASE_PATH; ?>instru_competencia" class="back-link">
+                <i data-lucide="arrow-left"></i> Regresar al Directorio
             </a>
-            <a href="<?php echo BASE_PATH; ?>instru_competencia/index" class="btn btn-secondary">
-                <i data-lucide="arrow-left" style="width: 18px; height: 18px;"></i>
-                Volver
-            </a>
+            <div class="hero-main">
+                <div class="profile-title">
+                    <p>Perfil Técnico Profesional</p>
+                    <h1><?php echo htmlspecialchars($it['instructor_nombre'] ?? 'Instructor'); ?></h1>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-size: 11px; font-weight: 800; color: #94a3b8;">DOCUMENTO ID</div>
+                    <div style="font-size: 20px; font-weight: 900; color: var(--sena-green);"><?php echo $it['instructor_documento'] ?? '—'; ?></div>
+                </div>
+            </div>
         </div>
     </div>
 
-    <div style="padding: 32px;">
-        <!-- Estado Card -->
-        <div style="background: <?php echo $vigente ? '#E8F5E8' : '#FEE2E2'; ?>; padding: 20px; border-radius: 12px; margin-bottom: 24px; border-left: 5px solid <?php echo $vigente ? '#39A900' : '#DC2626'; ?>;">
-            <div style="display: flex; align-items: center; gap: 12px;">
-                <div style="font-size: 32px;"><?php echo $vigente ? '✓' : '⚠️'; ?></div>
+    <div class="profile-content">
+        <!-- Main Info -->
+        <div class="main-side">
+            <div class="status-ribbon">
+                <div class="status-icon-box <?php echo $isVigente ? 'vigente-theme' : 'vencido-theme'; ?>">
+                    <i data-lucide="<?php echo $isVigente ? 'shield-check' : 'alert-triangle'; ?>"></i>
+                </div>
                 <div>
-                    <div style="font-size: 18px; font-weight: 700; color: <?php echo $vigente ? '#39A900' : '#DC2626'; ?>; margin-bottom: 4px;">
-                        <?php echo $vigente ? 'Competencia Vigente' : 'Competencia Vencida'; ?>
+                    <div style="font-size: 18px; font-weight: 900; color: var(--slate-800);">
+                        <?php echo $isVigente ? 'Habilitación Vigente' : 'Habilitación Vencida'; ?>
                     </div>
-                    <div style="font-size: 14px; color: #6b7280;">
-                        <?php 
-                        if ($vigente) {
-                            $dias = (strtotime($vigencia) - strtotime($hoy)) / 86400;
-                            echo "Válida por " . ceil($dias) . " días más";
-                        } else {
-                            $dias = (strtotime($hoy) - strtotime($vigencia)) / 86400;
-                            echo "Vencida hace " . ceil($dias) . " días";
-                        }
-                        ?>
+                    <div style="font-size: 14px; font-weight: 600; color: #64748b;">
+                        <?php echo $isVigente ? "Autorizado por $daysLeft días adicionales." : "Certificación expirada hace ".abs($daysLeft)." días."; ?>
                     </div>
+                </div>
+            </div>
+
+            <div class="card-base">
+                <span class="sec-label">Alcance de la Competencia</span>
+                <div class="detail-item">
+                    <span class="item-label">Malla Curricular / Programa</span>
+                    <div class="item-value" style="color: #3b82f6;"><?php echo htmlspecialchars($it['prog_denominacion'] ?? 'No definida'); ?></div>
+                </div>
+                <div class="detail-item">
+                    <span class="item-label">Código de Estándar</span>
+                    <div class="item-value" style="font-family: monospace; font-size: 18px;"><?php echo htmlspecialchars($it['comp_nombre_corto'] ?? '—'); ?></div>
+                </div>
+                <div class="detail-item">
+                    <span class="item-label">Descripción Técnica</span>
+                    <div class="item-value" style="font-weight: 500; line-height: 1.6;"><?php echo nl2br(htmlspecialchars($it['comp_nombre_unidad_competencia'] ?? '')); ?></div>
                 </div>
             </div>
         </div>
 
-        <!-- Info Cards -->
-        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px;">
-            <!-- Instructor Card -->
-            <div style="background: white; padding: 28px; border-radius: 12px; border: 1px solid #e5e7eb;">
-                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
-                    <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #8b5cf6, #7c3aed); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
-                        <i data-lucide="user" style="width: 24px; height: 24px; color: white;"></i>
-                    </div>
-                    <div>
-                        <div style="font-size: 12px; color: #6b7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Instructor</div>
-                        <div style="font-size: 20px; font-weight: 700; color: #1f2937;"><?php echo safeHtml($registro, 'instructor_nombre'); ?></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Vigencia Card -->
-            <div style="background: white; padding: 28px; border-radius: 12px; border: 1px solid #e5e7eb;">
-                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
-                    <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #f59e0b, #d97706); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
-                        <i data-lucide="calendar" style="width: 24px; height: 24px; color: white;"></i>
-                    </div>
-                    <div>
-                        <div style="font-size: 12px; color: #6b7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Vigencia</div>
-                        <div style="font-size: 20px; font-weight: 700; color: #1f2937;">
-                            <?php echo e(date('d/m/Y', strtotime($vigencia))); ?>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Programa y Competencia -->
-        <div style="background: white; padding: 32px; border-radius: 12px; border: 1px solid #e5e7eb; margin-top: 24px;">
-            <h3 style="font-size: 18px; font-weight: 700; color: #1f2937; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #e5e7eb;">
-                Información de la Competencia
-            </h3>
-
-            <div style="display: grid; gap: 20px;">
-                <div style="display: grid; grid-template-columns: 200px 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid #f3f4f6;">
-                    <div style="font-weight: 700; color: #6b7280; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">
-                        Programa
-                    </div>
-                    <div style="color: #1f2937; font-weight: 600; font-size: 15px;">
-                        <?php echo safeHtml($registro, 'prog_denominacion'); ?>
-                    </div>
+        <!-- Sidebar Info -->
+        <div class="side-info">
+            <div class="card-base" style="height: min-content;">
+                <span class="sec-label">Certificación Académica</span>
+                
+                <div style="background: #f8fafc; padding: 25px; border-radius: 20px; text-align: center; margin-bottom: 25px;">
+                    <span style="font-size: 11px; font-weight: 800; color: #94a3b8; display: block; margin-bottom: 8px;">FECHA DE VENCIMIENTO</span>
+                    <span style="font-size: 24px; font-weight: 950; color: var(--slate-900);"><?php echo date('d/m/Y', strtotime($it['inscomp_vigencia'])); ?></span>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 200px 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid #f3f4f6;">
-                    <div style="font-weight: 700; color: #6b7280; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">
-                        Código Competencia
-                    </div>
-                    <div style="color: #1f2937; font-weight: 600; font-size: 15px;">
-                        <span style="background: #f3f4f6; padding: 4px 12px; border-radius: 6px; color: #8b5cf6; font-weight: 700;">
-                            <?php echo safeHtml($registro, 'comp_nombre_corto'); ?>
-                        </span>
-                    </div>
-                </div>
-
-                <div style="display: grid; grid-template-columns: 200px 1fr; gap: 16px; padding: 16px 0;">
-                    <div style="font-weight: 700; color: #6b7280; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">
-                        Unidad de Competencia
-                    </div>
-                    <div style="color: #1f2937; font-weight: 500; font-size: 15px; line-height: 1.6;">
-                        <?php echo safeHtml($registro, 'comp_nombre_unidad_competencia'); ?>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Actions -->
-        <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid #e5e7eb;">
-            <div class="btn-group">
-                <a href="<?php echo BASE_PATH; ?>instru_competencia/editar?id=<?php echo safeHtml($registro, 'inscomp_id'); ?>" class="btn btn-primary">
-                    <i data-lucide="edit" style="width: 18px; height: 18px;"></i>
-                    Editar
+                <a href="<?php echo BASE_PATH; ?>instru_competencia/editar?id=<?php echo $it['inscomp_id']; ?>" class="btn-action-p" style="background: var(--sena-green); color: white;">
+                    <i data-lucide="edit-3" style="width: 18px;"></i> Editar Perfil
                 </a>
-                <button onclick="confirmarAsignacionEliminacion(<?php echo safeHtml($registro, 'inscomp_id'); ?>)" class="btn btn-danger">
-                    <i data-lucide="trash-2" style="width: 18px; height: 18px;"></i>
-                    Eliminar
+                
+                <button onclick="v_confirmDrop(<?php echo $it['inscomp_id']; ?>)" class="btn-action-p" style="background: #fef2f2; color: #ef4444; border: none; cursor: pointer;">
+                    <i data-lucide="trash-2" style="width: 18px;"></i> Eliminar Habilitación
                 </button>
-                <a href="<?php echo BASE_PATH; ?>instru_competencia/index" class="btn btn-secondary">
-                    <i data-lucide="arrow-left" style="width: 18px; height: 18px;"></i>
-                    Volver al Listado
-                </a>
             </div>
         </div>
     </div>
 </div>
 
 <script>
-    if (typeof lucide !== 'undefined') {
-        lucide.createIcons();
-    }
-    
-    function confirmarAsignacionEliminacion(id) {
-        if (confirm('¿Está seguro de eliminar esta asignación de competencia?')) {
+    function v_confirmDrop(id) {
+        if (confirm('¿Realmente desea remover esta competencia del perfil del instructor?')) {
             window.location.href = `<?php echo BASE_PATH; ?>instru_competencia/eliminar?id=${id}`;
         }
     }
+    if(typeof lucide !== 'undefined') lucide.createIcons();
 </script>
-
-<?php // Footer incluido por BaseController ?>

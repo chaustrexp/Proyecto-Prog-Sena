@@ -1,193 +1,206 @@
 <?php
-// Vista manejada por el controlador
-// $instructores, $competenciasPorPrograma ya están disponibles
+// Vista: Habilitar Competencia para Instructor (Premium View)
+$instructores = $instructores ?? [];
+$competenciasPorPrograma = $competenciasPorPrograma ?? [];
+$old = $_SESSION['old_input'] ?? [];
+unset($_SESSION['old_input']);
 ?>
 
-<div class="main-content">
-    <div style="max-width: 700px; margin: 0 auto; padding: 32px;">
-        <div style="background: white; border-radius: 12px; border: 1px solid #e5e7eb; padding: 32px;">
-            <div style="margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid #e5e7eb;">
-                <a href="<?php echo BASE_PATH; ?>instru_competencia/index" style="display: inline-flex; align-items: center; gap: 8px; color: #6b7280; text-decoration: none; margin-bottom: 16px; font-size: 14px;">
-                    <i data-lucide="arrow-left" style="width: 18px; height: 18px;"></i>
-                    Volver a Competencias de Instructores
-                </a>
-                <h1 style="font-size: 24px; font-weight: 700; color: #1f2937; margin: 0 0 4px;">Asignar Competencia a Instructor</h1>
-                <p style="font-size: 14px; color: #6b7280; margin: 0;">Crea una nueva asignación de competencia</p>
+<style>
+    :root {
+        --sena-green: #39A900;
+        --sena-dark-green: #2e7d32;
+        --slate-900: #0f172a;
+        --slate-800: #1e293b;
+        --slate-700: #334155;
+        --slate-500: #64748b;
+        --white: #ffffff;
+    }
+    /* Container */
+    .premium-form-container {
+        background: #f8fafc;
+        min-height: 100vh;
+        padding-bottom: 60px;
+    }
+
+    /* Hero Section */
+    .form-hero {
+        background: linear-gradient(135deg, #064e3b 0%, #39A900 100%);
+        padding: 60px 40px;
+        border-radius: 0 0 40px 40px;
+        color: white;
+        margin-bottom: 40px;
+    }
+
+    .hero-container {
+        max-width: 800px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 32px;
+    }
+
+    .hero-icon {
+        width: 80px; height: 80px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px dashed rgba(255, 255, 255, 0.2);
+        border-radius: 24px;
+        display: flex; align-items: center; justify-content: center;
+        color: var(--sena-green);
+    }
+
+    .hero-text h1 {
+        font-size: 32px;
+        font-weight: 950;
+        margin: 0;
+        letter-spacing: -1.5px;
+        color: white !important;
+    }
+
+    /* Form */
+    .form-content-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    .premium-card {
+        background: white;
+        border-radius: 32px;
+        padding: 40px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        border: 1px solid #eef2f6;
+    }
+
+    .field-wrap { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+    .field-label { font-size: 11px; font-weight: 800; color: #94a3b8; text-transform: uppercase; }
+
+    .premium-select, .premium-input {
+        width: 100%;
+        padding: 18px;
+        background: #f8fafc;
+        border: 2px solid #f1f5f9;
+        border-radius: 20px;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--slate-800);
+        transition: all 0.3s ease;
+    }
+
+    .premium-select:focus, .premium-input:focus { border-color: var(--sena-green); background: white; outline: none; }
+
+    .btn-submit-profile {
+        background: var(--sena-green);
+        color: white;
+        padding: 20px 48px;
+        border-radius: 20px;
+        font-weight: 800;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center; gap: 12px;
+        box-shadow: 0 10px 25px rgba(57, 169, 0, 0.2);
+    }
+
+    .btn-submit-profile:hover { transform: translateY(-2px); background: var(--sena-dark-green); }
+
+    .premium-alert-err {
+        background: #fef2f2; color: #991b1b; padding: 20px; border-radius: 24px;
+        border: 1px solid #fee2e2; margin-bottom: 30px; font-weight: 700;
+    }
+</style>
+
+<div class="main-content premium-crear-wrapper">
+    <div class="crear-hero">
+        <div class="hero-container">
+            <div class="hero-icon"><i data-lucide="user-plus" style="width: 40px; height: 40px;"></i></div>
+            <div class="hero-text">
+                <h1>Habilitar Perfil</h1>
+                <p>Vincule un instructor con los estándares pedagógicos que está autorizado a dictar.</p>
             </div>
-            
-            <?php if (isset($_SESSION['error'])): ?>
-                <div class="alert alert-error" style="margin-bottom: 24px;">
-                    ✗ <?php echo htmlspecialchars($_SESSION['error']); unset($_SESSION['error']); ?>
-                </div>
-            <?php endif; ?>
-            
-            <?php if (isset($_SESSION['errors'])): ?>
-                <div class="alert alert-error" style="margin-bottom: 24px;">
-                    <strong>Por favor corrija los siguientes errores:</strong>
-                    <ul style="margin: 8px 0 0; padding-left: 20px;">
-                        <?php foreach ($_SESSION['errors'] as $error): ?>
-                            <li><?php echo htmlspecialchars($error); ?></li>
-                        <?php endforeach; ?>
-                    </ul>
-                </div>
-                <?php unset($_SESSION['errors']); ?>
-            <?php endif; ?>
-            
-            <?php if (empty($competenciasPorPrograma ?? [])): ?>
-                <div class="alert alert-error" style="margin-bottom: 24px;">
-                    <strong>⚠️ Configuración Requerida:</strong> No hay competencias asociadas a programas. 
-                    Primero debes crear asociaciones en la sección 
-                    <a href="<?php echo BASE_PATH; ?>competencia_programa/index" style="color: #39A900; font-weight: 600;">Competencias por Programa</a>.
-                </div>
-            <?php endif; ?>
-            
-            <form method="POST" action="<?php echo BASE_PATH; ?>instru_competencia/crear" id="formCrear">
-                <div class="form-group">
-                    <label style="display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;">
-                        Instructor <span style="color: #ef4444;">*</span>
-                    </label>
-                    <select name="INSTRUCTOR_inst_id" 
-                            class="form-control" 
-                            required
-                            style="width: 100%; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 14px;">
-                        <option value="">Seleccione un instructor...</option>
-                        <?php if (isset($instructores) && is_array($instructores)): ?>
-                            <?php foreach ($instructores as $instructor): ?>
-                                <option value="<?php echo htmlspecialchars($instructor['inst_id'] ?? ''); ?>"
-                                        <?php echo (isset($_SESSION['old_input']['INSTRUCTOR_inst_id']) && $_SESSION['old_input']['INSTRUCTOR_inst_id'] == $instructor['inst_id']) ? 'selected' : ''; ?>>
-                                    <?php echo htmlspecialchars(($instructor['inst_nombres'] ?? '') . ' ' . ($instructor['inst_apellidos'] ?? '')); ?>
-                                </option>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label style="display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;">
-                        Programa y Competencia <span style="color: #ef4444;">*</span>
-                    </label>
-                    <select id="programa_competencia_combo" 
-                            class="form-control" 
-                            required
-                            onchange="separarProgramaCompetencia()"
-                            style="width: 100%; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 14px;">
-                        <option value="">Seleccione una combinación Programa + Competencia...</option>
-                        <?php if (isset($competenciasPorPrograma) && is_array($competenciasPorPrograma)): ?>
-                            <?php foreach ($competenciasPorPrograma as $cp): ?>
-                                <?php 
-                                $progId = $cp['prog_id'] ?? '';
-                                $compId = $cp['comp_id'] ?? '';
-                                $valor = $progId . '|' . $compId;
-                                $texto = ($cp['prog_denominacion'] ?? 'N/A') . ' → ' . ($cp['comp_nombre_corto'] ?? 'N/A');
-                                $selected = '';
-                                if (isset($_SESSION['old_input']['COMPETxPROGRAMA_PROGRAMA_prog_id']) && 
-                                    isset($_SESSION['old_input']['COMPETxPROGRAMA_COMPETENCIA_comp_id'])) {
-                                    $oldValor = $_SESSION['old_input']['COMPETxPROGRAMA_PROGRAMA_prog_id'] . '|' . $_SESSION['old_input']['COMPETxPROGRAMA_COMPETENCIA_comp_id'];
-                                    $selected = ($valor == $oldValor) ? 'selected' : '';
-                                }
-                                ?>
-                                <option value="<?php echo htmlspecialchars($valor); ?>" <?php echo $selected; ?>>
-                                    <?php echo htmlspecialchars($texto); ?>
-                                </option>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </select>
-                    <small style="color: #6b7280; font-size: 12px; margin-top: 4px; display: block;">
-                        Solo se muestran combinaciones válidas ya asociadas en Competencias por Programa
-                    </small>
-                    
-                    <input type="hidden" name="COMPETxPROGRAMA_PROGRAMA_prog_id" id="programa_id_hidden" 
-                           value="<?php echo isset($_SESSION['old_input']['COMPETxPROGRAMA_PROGRAMA_prog_id']) ? htmlspecialchars($_SESSION['old_input']['COMPETxPROGRAMA_PROGRAMA_prog_id']) : ''; ?>">
-                    <input type="hidden" name="COMPETxPROGRAMA_COMPETENCIA_comp_id" id="competencia_id_hidden"
-                           value="<?php echo isset($_SESSION['old_input']['COMPETxPROGRAMA_COMPETENCIA_comp_id']) ? htmlspecialchars($_SESSION['old_input']['COMPETxPROGRAMA_COMPETENCIA_comp_id']) : ''; ?>">
-                </div>
-                
-                <div class="form-group">
-                    <label style="display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;">
-                        Fecha de Vigencia <span style="color: #ef4444;">*</span>
-                    </label>
-                    <input type="date" 
-                           name="inscomp_vigencia" 
-                           class="form-control" 
-                           required
-                           value="<?php echo isset($_SESSION['old_input']['inscomp_vigencia']) ? htmlspecialchars($_SESSION['old_input']['inscomp_vigencia']) : date('Y-m-d'); ?>"
-                           style="width: 100%; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 14px;">
-                    <small style="color: #6b7280; font-size: 12px; margin-top: 4px; display: block;">
-                        Fecha hasta la cual la competencia es válida
-                    </small>
-                </div>
-                
-                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 32px; padding-top: 24px; border-top: 1px solid #e5e7eb;">
-                    <a href="<?php echo BASE_PATH; ?>instru_competencia/index" class="btn btn-secondary">Cancelar</a>
-                    <button type="submit" class="btn btn-primary">Guardar Asignación</button>
-                </div>
-            </form>
         </div>
+    </div>
+
+    <div class="form-content-container">
+        <?php if (isset($_SESSION['error']) || isset($_SESSION['errors'])): ?>
+            <div class="premium-alert-err">
+                <i data-lucide="alert-circle" style="display: inline; vertical-align: middle; margin-right: 8px;"></i>
+                <?php echo $_SESSION['error'] ?? 'Corrija los errores para continuar.'; ?>
+                <?php unset($_SESSION['error'], $_SESSION['errors']); ?>
+            </div>
+        <?php endif; ?>
+
+        <form method="POST" action="<?php echo BASE_PATH; ?>instru_competencia/crear" id="v-form-perfil">
+            <div class="premium-card">
+                
+                <div class="field-wrap">
+                    <label class="field-label">Seleccionar Instructor</label>
+                    <select name="INSTRUCTOR_inst_id" class="premium-select" required>
+                        <option value="">Buscar instructor...</option>
+                        <?php foreach($instructores as $i): ?>
+                            <option value="<?php echo $i['inst_id']; ?>" <?php echo ($old['INSTRUCTOR_inst_id'] ?? '') == $i['inst_id'] ? 'selected' : ''; ?>>
+                                <?php echo htmlspecialchars($i['inst_nombres'].' '.$i['inst_apellidos']); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div class="field-wrap">
+                    <label class="field-label">Estructura Curricular → Competencia</label>
+                    <select id="v-combo-mapping" class="premium-select" required onchange="v_splitValues()">
+                        <option value="">Seleccione combinación Programa-Competencia...</option>
+                        <?php foreach($competenciasPorPrograma as $cp): ?>
+                            <?php 
+                                $val = ($cp['prog_id'] ?? '') . '|' . ($cp['comp_id'] ?? '');
+                                $text = ($cp['prog_denominacion'] ?? 'N/A') . ' ❱ ' . ($cp['comp_nombre_corto'] ?? 'N/A');
+                            ?>
+                            <option value="<?php echo htmlspecialchars($val); ?>" 
+                                <?php if(isset($old['COMPETxPROGRAMA_PROGRAMA_prog_id']) && $old['COMPETxPROGRAMA_PROGRAMA_prog_id'].'|'.$old['COMPETxPROGRAMA_COMPETENCIA_comp_id'] == $val) echo 'selected'; ?>>
+                                <?php echo htmlspecialchars($text); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <span style="font-size: 11px; color: #94a3b8; font-weight: 600; margin-top: 5px;">Solo se muestran mallas curriculares previamente aprobadas.</span>
+                    <input type="hidden" name="COMPETxPROGRAMA_PROGRAMA_prog_id" id="v-hidden-prog">
+                    <input type="hidden" name="COMPETxPROGRAMA_COMPETENCIA_comp_id" id="v-hidden-comp">
+                </div>
+
+                <div class="field-wrap">
+                    <label class="field-label">Fecha de Vencimiento de Habilitación</label>
+                    <input type="date" name="inscomp_vigencia" class="premium-input" required 
+                           value="<?php echo $old['inscomp_vigencia'] ?? date('Y-m-d', strtotime('+1 year')); ?>">
+                    <span style="font-size: 11px; color: #94a3b8; font-weight: 600; margin-top: 5px;">Se recomienda una vigencia anual según evaluación de desempeño.</span>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 16px; margin-top: 40px;">
+                    <a href="<?php echo BASE_PATH; ?>instru_competencia" style="text-decoration: none; padding: 20px 40px; border-radius: 20px; background: #f1f5f9; color: var(--slate-500); font-weight: 800;">Cancelar</a>
+                    <button type="submit" class="btn-submit-profile">
+                        <i data-lucide="award"></i> Registrar Habilitación
+                    </button>
+                </div>
+            </div>
+        </form>
     </div>
 </div>
 
-<?php 
-// Limpiar old_input después de mostrar
-if (isset($_SESSION['old_input'])) {
-    unset($_SESSION['old_input']);
-}
-?>
-
 <script>
-    if (typeof lucide !== 'undefined') {
-        lucide.createIcons();
-    }
-    
-    function separarProgramaCompetencia() {
-        const combo = document.getElementById('programa_competencia_combo');
-        const valor = combo.value;
-        
-        if (valor && valor !== '') {
-            const partes = valor.split('|');
-            if (partes.length === 2 && partes[0] && partes[1]) {
-                document.getElementById('programa_id_hidden').value = partes[0].trim();
-                document.getElementById('competencia_id_hidden').value = partes[1].trim();
-            } else {
-                document.getElementById('programa_id_hidden').value = '';
-                document.getElementById('competencia_id_hidden').value = '';
-            }
-        } else {
-            document.getElementById('programa_id_hidden').value = '';
-            document.getElementById('competencia_id_hidden').value = '';
+    function v_splitValues() {
+        const combo = document.getElementById('v-combo-mapping');
+        const v = combo.value;
+        if(v) {
+            const p = v.split('|');
+            document.getElementById('v-hidden-prog').value = p[0];
+            document.getElementById('v-hidden-comp').value = p[1];
         }
     }
-    
-    // Si hay valores previos, separarlos al cargar
-    window.addEventListener('DOMContentLoaded', function() {
-        const combo = document.getElementById('programa_competencia_combo');
-        if (combo.value) {
-            separarProgramaCompetencia();
+
+    document.getElementById('v-form-perfil').addEventListener('submit', function(e) {
+        v_splitValues();
+        if(!document.getElementById('v-hidden-prog').value) {
+            e.preventDefault();
+            alert('Seleccione una combinación válida.');
         }
     });
-    
-    // Validar antes de enviar - MEJORADO
-    document.getElementById('formCrear').addEventListener('submit', function(e) {
-        separarProgramaCompetencia();
-        
-        const combo = document.getElementById('programa_competencia_combo');
-        const programaId = document.getElementById('programa_id_hidden').value;
-        const competenciaId = document.getElementById('competencia_id_hidden').value;
-        
-        // Validar que el combo tenga un valor seleccionado
-        if (!combo.value || combo.value === '') {
-            e.preventDefault();
-            alert('Por favor seleccione una combinación de Programa y Competencia');
-            return false;
-        }
-        
-        // Validar que los campos hidden tengan valores
-        if (!programaId || programaId === '' || !competenciaId || competenciaId === '') {
-            e.preventDefault();
-            alert('Error al procesar la selección. Por favor intente nuevamente.');
-            return false;
-        }
-        
-        // Todo OK, permitir envío
-        return true;
-    });
+
+    if(typeof lucide !== 'undefined') lucide.createIcons();
 </script>

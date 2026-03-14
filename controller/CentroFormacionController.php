@@ -32,15 +32,38 @@ class CentroFormacionController extends BaseController {
      * Mostrar formulario de creación (DESACTIVADO)
      */
     public function crear() {
-        $_SESSION['error'] = 'La creación de nuevos centros está restringida.';
-        $this->redirect(BASE_PATH . 'centro_formacion');
+        verificarRol(['Administrador']);
+        $this->render('crear', [
+            'pageTitle' => 'Registrar Nuevo Centro de Formación'
+        ]);
     }
     
     /**
-     * Guardar nuevo centro de formación (DESACTIVADO)
+     * Guardar nuevo centro de formación
      */
     public function store() {
-        $_SESSION['error'] = 'La creación de nuevos centros está restringida.';
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect(BASE_PATH . 'centro_formacion');
+            return;
+        }
+        
+        $required = ['cent_nombre', 'correo'];
+        $errors = $this->validate($_POST, $required);
+        
+        if (!empty($errors)) {
+            $_SESSION['error'] = 'El nombre y correo son obligatorios';
+            $this->redirect(BASE_PATH . 'centro_formacion/crear');
+            return;
+        }
+        
+        $result = $this->model->create($_POST);
+        
+        if ($result) {
+            $_SESSION['success'] = 'Centro de formación registrado exitosamente';
+        } else {
+            $_SESSION['error'] = 'Error al registrar el centro de formación';
+        }
+        
         $this->redirect(BASE_PATH . 'centro_formacion');
     }
     
@@ -90,11 +113,11 @@ class CentroFormacionController extends BaseController {
         }
         
         // Validar campos requeridos
-        $required = ['cent_nombre'];
+        $required = ['cent_nombre', 'correo'];
         $errors = $this->validate($_POST, $required);
         
         if (!empty($errors)) {
-            $_SESSION['error'] = 'Por favor complete todos los campos requeridos';
+            $_SESSION['error'] = 'El nombre y correo son obligatorios';
             $this->redirect(BASE_PATH . 'centro_formacion/editar/' . $id);
             return;
         }
@@ -115,7 +138,17 @@ class CentroFormacionController extends BaseController {
      * Eliminar centro de formación (DESACTIVADO)
      */
     public function eliminar($id) {
-        $_SESSION['error'] = 'La eliminación de centros está restringida.';
+        verificarRol(['Administrador']);
+        try {
+            $result = $this->model->delete($id);
+            if ($result) {
+                $_SESSION['success'] = 'Centro de formación eliminado correctamente';
+            } else {
+                $_SESSION['error'] = 'No se pudo eliminar el centro';
+            }
+        } catch (Exception $e) {
+            $_SESSION['error'] = 'Error de integridad: El centro tiene sedes o instructores asociados';
+        }
         $this->redirect(BASE_PATH . 'centro_formacion');
     }
 }

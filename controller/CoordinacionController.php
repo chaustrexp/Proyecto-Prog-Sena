@@ -52,11 +52,12 @@ class CoordinacionController extends BaseController {
         }
         
         // Validar campos requeridos
-        $required = ['coord_nombre', 'centro_formacion_cent_id'];
+        $required = ['coord_nombre', 'centro_formacion_cent_id', 'correo'];
         $errors = $this->validate($_POST, $required);
         
         if (!empty($errors)) {
             $_SESSION['error'] = 'Por favor complete todos los campos requeridos';
+            $_SESSION['old_input'] = $_POST;
             $this->redirect(BASE_PATH . 'coordinacion/crear');
             return;
         }
@@ -68,6 +69,9 @@ class CoordinacionController extends BaseController {
             $_SESSION['success'] = 'Coordinación creada exitosamente';
         } else {
             $_SESSION['error'] = 'Error al crear la coordinación';
+            $_SESSION['old_input'] = $_POST;
+            $this->redirect(BASE_PATH . 'coordinacion/crear');
+            return;
         }
         
         $this->redirect(BASE_PATH . 'coordinacion');
@@ -123,11 +127,12 @@ class CoordinacionController extends BaseController {
         }
         
         // Validar campos requeridos
-        $required = ['coord_nombre', 'centro_formacion_cent_id'];
+        $required = ['coord_nombre', 'centro_formacion_cent_id', 'correo'];
         $errors = $this->validate($_POST, $required);
         
         if (!empty($errors)) {
             $_SESSION['error'] = 'Por favor complete todos los campos requeridos';
+            $_SESSION['old_input'] = $_POST;
             $this->redirect(BASE_PATH . 'coordinacion/editar/' . $id);
             return;
         }
@@ -139,6 +144,9 @@ class CoordinacionController extends BaseController {
             $_SESSION['success'] = 'Coordinación actualizada exitosamente';
         } else {
             $_SESSION['error'] = 'Error al actualizar la coordinación';
+            $_SESSION['old_input'] = $_POST;
+            $this->redirect(BASE_PATH . 'coordinacion/editar/' . $id);
+            return;
         }
         
         $this->redirect(BASE_PATH . 'coordinacion');

@@ -98,5 +98,23 @@ class ProgramaModel {
         $result = $stmt->fetch();
         return $result['total'];
     }
+
+    /**
+     * Obtiene los programas registrados más recientemente.
+     * @param int $limit Cantidad de registros a retornar.
+     * @return array Listado de programas.
+     */
+    public function getRecent($limit = 5) {
+        $stmt = $this->db->prepare("
+            SELECT p.*, tp.titpro_nombre
+            FROM programa p
+            LEFT JOIN titulo_programa tp ON p.titulo_programa_titpro_id = tp.titpro_id
+            ORDER BY p.prog_codigo DESC
+            LIMIT :limit
+        ");
+        $stmt->bindValue(':limit', (int)$limit, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
 }
 ?>

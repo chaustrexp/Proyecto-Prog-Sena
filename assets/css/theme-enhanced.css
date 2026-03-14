@@ -251,6 +251,38 @@
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* Glassmorphism Utilities */
+.glass-premium {
+    background: rgba(255, 255, 255, 0.1) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1) !important;
+}
+
+.glass-card-premium {
+    background: rgba(255, 255, 255, 0.7) !important;
+    backdrop-filter: blur(10px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.4) !important;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Entrance Animations */
+.animate-up {
+    animation: fadeInUp 0.6s ease-out forwards;
+    opacity: 0;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 /* ============================================
    MEJORAS ESPECÍFICAS POR COMPONENTE
    ============================================ */
@@ -407,15 +439,49 @@
 }
 
 /* Role Themes */
-/* Admin: Blue */
+/* Admin: Premium Dark Glass Theme */
+.role-admin .navbar {
+    background: rgba(15, 23, 42, 0.9) !important;
+    backdrop-filter: blur(20px) !important;
+    border-bottom: 2px solid rgba(57, 169, 0, 0.3) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2) !important;
+}
+
 .role-admin .navbar-logo-icon {
-    background: linear-gradient(135deg, #1565C0, #0D47A1);
-    box-shadow: 0 4px 12px rgba(21, 101, 192, 0.3);
+    background: linear-gradient(135deg, #39A900, #064e3b) !important;
+    box-shadow: 0 0 20px rgba(57, 169, 0, 0.4) !important;
+}
+
+.role-admin .navbar-logo-text h2,
+.role-admin .user-name {
+    color: #ffffff !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
 .role-admin .user-role-badge {
-    background: #E3F2FD;
-    color: #1565C0;
+    background: var(--sena-green) !important;
+    color: white !important;
+    box-shadow: 0 0 15px rgba(57, 169, 0, 0.3);
+}
+
+.role-admin .navbar-btn {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    color: white !important;
+}
+
+.role-admin .navbar-btn:hover {
+    background: rgba(255, 255, 255, 0.2) !important;
+}
+
+.role-admin .role-status-pill {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.role-admin .role-status-item.active {
+    background: var(--sena-green);
+    color: white;
 }
 
 /* Coordinador: Purple (Mix) */

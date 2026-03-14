@@ -145,9 +145,13 @@ class InstructorController extends BaseController {
             $this->redirect(BASE_PATH . 'instructor');
         }
 
+        // Ya no consultamos 'usuarios'. Usamos el correo del instructor directamente.
+        $usuario = ['email' => $registro['inst_correo'] ?? ''];
+        
         $data = [
             'pageTitle' => 'Ver Instructor',
-            'registro'  => $registro
+            'registro'  => $registro,
+            'usuario'   => $usuario
         ];
 
         $this->render('ver', $data);
@@ -248,6 +252,155 @@ class InstructorController extends BaseController {
         }
 
         $this->redirect(BASE_PATH . 'instructor');
+    }
+    /**
+     * Gestión del perfil del instructor (Autogestión).
+     * Permite al instructor ver y editar su propia información.
+     */
+    public function profile() {
+        // Verificar que el usuario esté logueado y sea Instructor
+        // Verificar que el usuario esté logueado y sea Instructor o Administrador
+        $instructor_id = $_SESSION['instructor_id'] ?? null;
+        $rol = $_SESSION['usuario_rol'] ?? '';
+
+        if (!$instructor_id) {
+            $_SESSION['error'] = 'Acceso no autorizado';
+            $this->redirect(BASE_PATH . 'auth/index');
+        }
+
+        // Si es POST, procesar la actualización
+        if ($this->isMethod('POST')) {
+            $target_id = isset($_POST['target_instructor_id']) ? (int)$_POST['target_instructor_id'] : $instructor_id;
+            
+            // Seguridad: Solo el dueño o un Administrador puede editar
+            if ($target_id !== $instructor_id && $rol !== 'Administrador') {
+                $_SESSION['error'] = 'No tiene permisos para editar este perfil';
+                $this->redirect(BASE_PATH . 'instructor/profile');
+            }
+            
+            return $this->updateProfile($target_id);
+        }
+
+        // El instructor solo ve su propia información de perfil
+        $view_instructor_id = $instructor_id;
+        
+        // Obtener datos del instructor logueado
+        $registro = $this->model->getById($view_instructor_id);
+        
+        // Determinar si es el dueño para permitir edición o no
+        $is_owner = ($view_instructor_id == $instructor_id);
+        
+        // Ya no consultamos a 'usuarios' porque el correo está en la tabla instructor
+        $usuario = ['email' => $registro['inst_correo'] ?? ''];
+
+        if (!$registro) {
+            $_SESSION['error'] = 'Información de perfil no encontrada';
+            $this->redirect(BASE_PATH);
+        }
+
+        $data = [
+            'pageTitle'          => 'Mi Perfil',
+            'registro'           => $registro,
+            'usuario'            => $usuario,
+            'view_instructor_id' => $view_instructor_id,
+            'instructor_id'      => $instructor_id,
+            'is_owner'           => $is_owner,
+            'success'            => $_SESSION['success'] ?? null,
+            'error'              => $_SESSION['error'] ?? null,
+            'errors'             => $_SESSION['errors'] ?? []
+        ];
+
+        // Limpiar mensajes de sesión
+        unset($_SESSION['success'], $_SESSION['error'], $_SESSION['errors']);
+
+        $this->render('profile', $data);
+    }
+
+    /**
+     * Procesa la actualización del perfil del instructor.
+     */
+    private function updateProfile($id) {
+        $db = Database::getInstance()->getConnection();
+        
+        // Validar información básica
+        $errors = $this->validate($_POST, [
+            'inst_nombres',
+            'inst_apellidos',
+            'inst_correo',
+            'inst_telefono'
+        ]);
+
+        // Validar cambio de contraseña si se proporcionó algo
+        $cambioPassword = !empty($_POST['nueva_password']);
+        if ($cambioPassword) {
+            if (empty($_POST['password_actual'])) {
+                $errors['password_actual'] = 'Debe ingresar su contraseña actual para cambiarla';
+            }
+            if (strlen($_POST['nueva_password']) < 6) {
+                $errors['nueva_password'] = 'La nueva contraseña debe tener al menos 6 caracteres';
+            }
+            if ($_POST['nueva_password'] !== $_POST['confirmar_password']) {
+                $errors['confirmar_password'] = 'Las nuevas contraseñas no coinciden';
+            }
+        }
+
+        if (!empty($errors)) {
+            $_SESSION['errors'] = $errors;
+            $this->redirect(BASE_PATH . 'instructor/profile');
+        }
+
+        try {
+            $db->beginTransaction();
+
+            // 1. Actualizar tabla instructor
+            $dataInstructor = [
+                'inst_nombres' => $_POST['inst_nombres'],
+                'inst_apellidos' => $_POST['inst_apellidos'],
+                'inst_correo' => $_POST['inst_correo'],
+                'inst_telefono' => $_POST['inst_telefono'],
+                'centro_formacion_cent_id' => $_POST['centro_formacion_cent_id'],
+                'inst_estado' => 'Activo'
+            ];
+            $this->model->update($id, $dataInstructor);
+
+            // Las actualizaciones de nombre y correo ya se hicieron en update() (tabla instructor).
+            // No necesitamos actualizar tabla usuarios porque ya no existe.
+
+            // 3. Procesar cambio de contraseña si aplica
+            if ($cambioPassword) {
+                // Si es el dueño, verificar contraseña actual
+                if ($_SESSION['instructor_id'] == $id) {
+                    $stmt = $db->prepare("SELECT password FROM instructor WHERE inst_id = ?");
+                    $stmt->execute([$id]);
+                    $user = $stmt->fetch();
+
+                    if (!$user || !password_verify($_POST['password_actual'], $user['password'])) {
+                        throw new Exception('La contraseña actual es incorrecta');
+                    }
+                }
+                // Si es un administrador editando a otro, no requiere contraseña actual
+
+                // Hashear y actualizar nueva contraseña en la tabla instructor
+                $nuevaHash = password_hash($_POST['nueva_password'], PASSWORD_DEFAULT);
+                $stmt = $db->prepare("UPDATE instructor SET password = ? WHERE inst_id = ?");
+                $stmt->execute([$nuevaHash, $id]);
+            }
+
+            $db->commit();
+            
+            // Actualizar sesión si el nombre cambió
+            $_SESSION['usuario_nombre'] = $_POST['inst_nombres'] . ' ' . $_POST['inst_apellidos'];
+            $_SESSION['nombre'] = $_SESSION['usuario_nombre'];
+            $_SESSION['usuario_email'] = $_POST['inst_correo'];
+
+            $_SESSION['success'] = 'Perfil actualizado correctamente';
+            $this->redirect(BASE_PATH . 'instructor/profile');
+
+        } catch (Exception $e) {
+            $db->rollBack();
+            $_SESSION['error'] = 'Error al actualizar perfil: ' . $e->getMessage();
+            $this->redirect(BASE_PATH . 'instructor/profile');
+        }
     }
 }
 ?>

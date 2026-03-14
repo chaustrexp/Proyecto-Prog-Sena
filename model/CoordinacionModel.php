@@ -59,26 +59,38 @@ class CoordinacionModel {
     
     public function create($data) {
         $stmt = $this->db->prepare("
-            INSERT INTO coordinacion (coord_nombre, centro_formacion_cent_id) 
-            VALUES (?, ?)
+            INSERT INTO coordinacion (coord_nombre, centro_formacion_cent_id, correo, password, estado) 
+            VALUES (?, ?, ?, ?, ?)
         ");
+        $password = !empty($data['password']) ? password_hash($data['password'], PASSWORD_BCRYPT) : password_hash('123456', PASSWORD_BCRYPT);
         return $stmt->execute([
             $data['coord_nombre'],
-            $data['centro_formacion_cent_id']
+            $data['centro_formacion_cent_id'],
+            $data['correo'] ?? null,
+            $password,
+            $data['estado'] ?? 'Activo'
         ]);
     }
     
     public function update($id, $data) {
-        $stmt = $this->db->prepare("
-            UPDATE coordinacion 
-            SET coord_nombre = ?, centro_formacion_cent_id = ?
-            WHERE coord_id = ?
-        ");
-        return $stmt->execute([
+        $sql = "UPDATE coordinacion SET coord_nombre = ?, centro_formacion_cent_id = ?, correo = ?, estado = ?";
+        $params = [
             $data['coord_nombre'],
             $data['centro_formacion_cent_id'],
-            $id
-        ]);
+            $data['correo'] ?? null,
+            $data['estado'] ?? 'Activo'
+        ];
+
+        if (!empty($data['password'])) {
+            $sql .= ", password = ?";
+            $params[] = password_hash($data['password'], PASSWORD_BCRYPT);
+        }
+
+        $sql .= " WHERE coord_id = ?";
+        $params[] = $id;
+
+        $stmt = $this->db->prepare($sql);
+        return $stmt->execute($params);
     }
     
     public function delete($id) {

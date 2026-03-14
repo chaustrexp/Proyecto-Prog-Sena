@@ -1,6 +1,6 @@
 /**
  * Funcionalidades del Header
- * Búsqueda, Notificaciones, Ayuda, Agregar
+ * Búsqueda, Ayuda, Agregar
  */
 
 // ============================================
@@ -8,7 +8,6 @@
 // ============================================
 document.addEventListener('DOMContentLoaded', function () {
     initializeSearch();
-    initializeNotifications();
     initializeAddButton();
     initializeHelpModal();
     initializeClickOutside();
@@ -125,189 +124,6 @@ function getMockSearchResults(query) {
     ];
 }
 
-// ============================================
-// NOTIFICACIONES
-// ============================================
-function initializeNotifications() {
-    const notificationsBtn = document.getElementById('notificationsBtn');
-    const notificationsDropdown = document.getElementById('notificationsDropdown');
-    const markAllRead = document.getElementById('markAllRead');
-
-    if (!notificationsBtn || !notificationsDropdown) return;
-
-    // Toggle dropdown
-    notificationsBtn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        notificationsDropdown.classList.toggle('active');
-
-        // Cargar notificaciones si el dropdown se abre
-        if (notificationsDropdown.classList.contains('active')) {
-            loadNotifications();
-        }
-    });
-
-    // Marcar todas como leídas
-    if (markAllRead) {
-        markAllRead.addEventListener('click', function (e) {
-            e.preventDefault();
-            markAllNotificationsAsRead();
-        });
-    }
-}
-
-function loadNotifications() {
-    const notificationsList = document.getElementById('notificationsList');
-
-    // Mostrar loading
-    notificationsList.innerHTML = '<div style="padding: 20px; text-align: center; color: #6b7280;">Cargando...</div>';
-
-    // Cargar notificaciones desde el servidor
-    fetch(`${window.BASE_PATH}api/notifications.php`)
-        .then(response => response.json())
-        .then(data => {
-            displayNotifications(data);
-        })
-        .catch(error => {
-            console.error('Error cargando notificaciones:', error);
-            // Mostrar notificaciones de ejemplo
-            displayNotifications(getMockNotifications());
-        });
-}
-
-function displayNotifications(notifications) {
-    const notificationsList = document.getElementById('notificationsList');
-
-    if (!notifications || notifications.length === 0) {
-        notificationsList.innerHTML = `
-            <div class="empty-notifications">
-                <i data-lucide="bell-off"></i>
-                <p>No tienes notificaciones</p>
-            </div>
-        `;
-        lucide.createIcons();
-        updateNotificationBadge(0);
-        return;
-    }
-
-    let html = '';
-    let unreadCount = 0;
-
-    notifications.forEach(notification => {
-        const unreadClass = notification.read ? '' : 'unread';
-        if (!notification.read) unreadCount++;
-
-        html += `
-            <div class="notification-item ${unreadClass}" data-id="${notification.id}">
-                <div class="notification-title">${notification.title}</div>
-                <div class="notification-message">${notification.message}</div>
-                <div class="notification-time">${notification.time}</div>
-            </div>
-        `;
-    });
-
-    notificationsList.innerHTML = html;
-    updateNotificationBadge(unreadCount);
-
-    // Agregar event listeners para marcar como leída al hacer clic
-    document.querySelectorAll('.notification-item').forEach(item => {
-        item.addEventListener('click', function () {
-            markNotificationAsRead(this.dataset.id);
-            this.classList.remove('unread');
-        });
-    });
-}
-
-function getMockNotifications() {
-    return [
-        {
-            id: 1,
-            title: 'Nueva asignación creada',
-            message: 'Se ha creado una nueva asignación para la ficha 2024-01',
-            time: 'Hace 5 minutos',
-            read: false
-        },
-        {
-            id: 2,
-            title: 'Instructor actualizado',
-            message: 'Los datos del instructor Juan Pérez han sido actualizados',
-            time: 'Hace 1 hora',
-            read: false
-        },
-        {
-            id: 3,
-            title: 'Ficha completada',
-            message: 'La ficha 2023-12 ha completado su programa',
-            time: 'Hace 2 horas',
-            read: false
-        },
-        {
-            id: 4,
-            title: 'Nuevo ambiente disponible',
-            message: 'El ambiente LAB-301 está ahora disponible para asignaciones',
-            time: 'Ayer',
-            read: true
-        }
-    ];
-}
-
-function updateNotificationBadge(count) {
-    const badge = document.getElementById('notificationBadge');
-    if (!badge) return;
-
-    if (count > 0) {
-        badge.textContent = count > 9 ? '9+' : count;
-        badge.style.display = 'block';
-    } else {
-        badge.style.display = 'none';
-    }
-}
-
-function markNotificationAsRead(notificationId) {
-    // Enviar petición al servidor para marcar como leída
-    fetch(`${window.BASE_PATH}api/notifications.php`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            action: 'mark_read',
-            id: notificationId
-        })
-    })
-        .then(response => response.json())
-        .then(data => {
-            console.log('Notificación marcada como leída');
-        })
-        .catch(error => {
-            console.error('Error:', error);
-        });
-}
-
-function markAllNotificationsAsRead() {
-    // Marcar todas como leídas
-    fetch(`${window.BASE_PATH}api/notifications.php`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            action: 'mark_all_read'
-        })
-    })
-        .then(response => response.json())
-        .then(data => {
-            // Recargar notificaciones
-            loadNotifications();
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            // Simular marcado local
-            document.querySelectorAll('.notification-item').forEach(item => {
-                item.classList.remove('unread');
-            });
-            updateNotificationBadge(0);
-        });
-}
 
 // ============================================
 // BOTÓN AGREGAR
@@ -367,13 +183,6 @@ function initializeHelpModal() {
 // ============================================
 function initializeClickOutside() {
     document.addEventListener('click', function (e) {
-        // Cerrar dropdown de notificaciones
-        const notificationsDropdown = document.getElementById('notificationsDropdown');
-        const notificationsBtn = document.getElementById('notificationsBtn');
-        if (notificationsDropdown && !notificationsBtn.contains(e.target)) {
-            notificationsDropdown.classList.remove('active');
-        }
-
         // Cerrar dropdown de agregar
         const addDropdown = document.getElementById('addDropdown');
         const addBtn = document.getElementById('addBtn');

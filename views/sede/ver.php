@@ -1,72 +1,218 @@
 <?php
-// Esta vista es renderizada por el controlador
-$registro = $data['registro'] ?? null;
+// Vista de detalle sede (Vista Administrativa Premium)
+// Los datos vienen del controlador: $registro
+$it = $registro ?? null;
 ?>
 
-<div class="main-content">
-    <div style="max-width: 800px; margin: 0 auto; padding: 32px;">
-        <!-- Header -->
-        <div style="margin-bottom: 32px; display: flex; justify-content: space-between; align-items: center;">
-            <div>
-                <h1 style="font-size: 28px; font-weight: 700; color: #1f2937; margin: 0 0 8px;">Detalle de la Sede</h1>
-                <p style="font-size: 14px; color: #6b7280; margin: 0;">Información completa de la sede</p>
+<style>
+    :root {
+        --sena-green: #39A900;
+        --sena-dark-green: #064e3b;
+        --slate-900: #0f172a;
+        --slate-800: #1e293b;
+        --slate-700: #334155;
+        --slate-500: #64748b;
+        --white: #ffffff;
+    }
+
+    /* Container */
+    .premium-container {
+        background: #f8fafc;
+        min-height: 100vh;
+        padding-bottom: 60px;
+    }
+
+    /* Hero Section */
+    .hero-premium {
+        background: linear-gradient(135deg, #064e3b 0%, #39A900 100%);
+        padding: 80px 40px;
+        color: white;
+        border-radius: 0 0 60px 60px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-identity {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+    }
+
+    .icon-box-premium {
+        width: 120px;
+        height: 120px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px dashed rgba(255, 255, 255, 0.2);
+        border-radius: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        color: var(--sena-green);
+    }
+
+    .hero-info-text h1 {
+        font-size: 42px;
+        font-weight: 950;
+        margin: 0;
+        letter-spacing: -1.5px;
+        color: #ffffff !important;
+    }
+
+    .hero-info-text .entity-label {
+        display: inline-flex;
+        background: var(--sena-green);
+        padding: 6px 16px;
+        border-radius: 100px;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-top: 12px;
+    }
+
+    /* Content Layout */
+    .profile-content-grid {
+        max-width: 1200px;
+        margin: -40px auto 0;
+        padding: 0 20px;
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 32px;
+    }
+
+    .premium-card {
+        background: white;
+        border-radius: 32px;
+        padding: 40px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.03);
+        border: 1px solid #eef2f6;
+    }
+
+    .card-section-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--slate-800);
+        margin-bottom: 32px;
+    }
+
+    .card-section-title i {
+        color: var(--sena-green);
+        background: #f0fdf4;
+        padding: 8px;
+        border-radius: 12px;
+    }
+
+    .detail-item {
+        margin-bottom: 24px;
+    }
+
+    .detail-label {
+        font-size: 11px;
+        font-weight: 800;
+        color: var(--slate-500);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    .detail-value {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--slate-800);
+    }
+
+    /* Actions Sidebar */
+    .btn-action-premium {
+        width: 100%;
+        padding: 18px;
+        border-radius: 20px;
+        font-weight: 800;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: none;
+    }
+
+    .btn-edit { background: var(--sena-green); color: white; box-shadow: 0 10px 25px rgba(57, 169, 0, 0.2); }
+    .btn-edit:hover { background: var(--sena-dark-green); transform: translateY(-3px); }
+
+    .btn-back { background: #f1f5f9; color: var(--slate-600); }
+    .btn-back:hover { background: #e2e8f0; }
+</style>
+
+<div class="main-content premium-profile-wrapper">
+    <!-- Hero Header -->
+    <div class="profile-hero">
+        <div class="hero-container">
+            <div class="hero-identity">
+                <div class="icon-box-premium">
+                    <i data-lucide="map-pin"></i>
+                </div>
+                <div class="hero-info-text">
+                    <h1><?php echo htmlspecialchars($it['sede_nombre']); ?></h1>
+                    <span class="entity-label">Sede Institucional</span>
+                </div>
             </div>
-            <a href="<?php echo BASE_PATH; ?>sede/editar/<?php echo $registro['sede_id']; ?>" class="btn btn-primary">
-                <i data-lucide="edit" style="width: 16px; height: 16px;"></i>
-                Editar
-            </a>
+            <div class="hero-actions-desktop">
+                <a href="<?php echo BASE_PATH; ?>sede" class="btn-action-premium btn-back" style="padding: 12px 24px; font-size: 13px;">
+                    <i data-lucide="arrow-left"></i> Volver
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="profile-content-grid">
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+            <div class="premium-card">
+                <div class="card-section-title">
+                    <i data-lucide="info"></i>
+                    Información de Ubicación
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Nombre de la Sede</span>
+                    <span class="detail-value"><?php echo htmlspecialchars($it['sede_nombre']); ?></span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Código Único (ID)</span>
+                    <span class="detail-value">#<?php echo htmlspecialchars($it['sede_id']); ?></span>
+                </div>
+            </div>
         </div>
 
-        <!-- Card de Detalles -->
-        <div style="background: white; border-radius: 12px; border: 1px solid #e5e7eb; overflow: hidden;">
-            <!-- Header del Card -->
-            <div style="background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%); padding: 24px; color: white;">
-                <div style="display: flex; align-items: center; gap: 16px;">
-                    <div style="width: 64px; height: 64px; background: rgba(255,255,255,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 32px;">
-                        📍
-                    </div>
-                    <div>
-                        <h2 style="font-size: 24px; font-weight: 700; margin: 0 0 4px;"><?php echo htmlspecialchars($registro['sede_nombre']); ?></h2>
-                        <p style="margin: 0; opacity: 0.9;">Sede del Centro de Formación</p>
-                    </div>
+        <div class="sidebar-actions">
+            <div class="premium-card" style="padding: 24px;">
+                <h3 style="font-size: 15px; font-weight: 800; color: var(--slate-800); margin: 0 0 20px;">Acciones Rápidas</h3>
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <a href="<?php echo BASE_PATH; ?>sede/editar/<?php echo $it['sede_id']; ?>" class="btn-action-premium btn-edit">
+                        <i data-lucide="edit-3"></i> Editar Sede
+                    </a>
                 </div>
             </div>
 
-            <!-- Contenido -->
-            <div style="padding: 32px;">
-                <div style="display: grid; gap: 24px;">
-                    <!-- ID -->
-                    <div style="border-bottom: 1px solid #f3f4f6; padding-bottom: 16px;">
-                        <div style="font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; margin-bottom: 8px;">
-                            ID de la Sede
-                        </div>
-                        <div style="font-size: 16px; color: #1f2937; font-weight: 600;">
-                            <?php echo htmlspecialchars($registro['sede_id']); ?>
-                        </div>
-                    </div>
-
-                    <!-- Nombre -->
-                    <div style="border-bottom: 1px solid #f3f4f6; padding-bottom: 16px;">
-                        <div style="font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; margin-bottom: 8px;">
-                            Nombre de la Sede
-                        </div>
-                        <div style="font-size: 16px; color: #1f2937;">
-                            <?php echo htmlspecialchars($registro['sede_nombre']); ?>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Footer con Acciones -->
-            <div style="background: #f9fafb; padding: 20px 32px; display: flex; gap: 12px; justify-content: flex-end; border-top: 1px solid #e5e7eb;">
-                <a href="<?php echo BASE_PATH; ?>sede/index" class="btn btn-secondary">
-                    <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
-                    Volver al Listado
-                </a>
-                <a href="<?php echo BASE_PATH; ?>sede/editar/<?php echo $registro['sede_id']; ?>" class="btn btn-primary">
-                    <i data-lucide="edit" style="width: 16px; height: 16px;"></i>
-                    Editar Sede
-                </a>
+            <div style="background: linear-gradient(135deg, #39A900 0%, #007832 100%); color: white; padding: 32px; border-radius: 32px; box-shadow: 0 10px 30px rgba(57, 169, 0, 0.2);">
+                <h4 style="font-size: 18px; font-weight: 900; margin: 0 0 12px;">Infraestructura</h4>
+                <p style="font-size: 13px; opacity: 0.9; line-height: 1.6; margin: 0;">
+                    Las sedes son las ubicaciones físicas donde se encuentran los ambientes de formación.
+                </p>
             </div>
         </div>
     </div>

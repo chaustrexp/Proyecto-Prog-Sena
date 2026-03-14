@@ -44,21 +44,38 @@ class CentroFormacionModel {
     }
     
     public function create($data) {
-        $stmt = $this->db->prepare("INSERT INTO centro_formacion (cent_nombre) VALUES (?)");
+        $stmt = $this->db->prepare("INSERT INTO centro_formacion (cent_nombre, correo, password, estado) VALUES (?, ?, ?, ?)");
+        $password = !empty($data['password']) ? password_hash($data['password'], PASSWORD_BCRYPT) : password_hash('123456', PASSWORD_BCRYPT);
         return $stmt->execute([
-            $data['cent_nombre']
+            $data['cent_nombre'],
+            $data['correo'] ?? null,
+            $password,
+            $data['estado'] ?? 'Activo'
         ]);
     }
     
     public function update($id, $data) {
-        $stmt = $this->db->prepare("UPDATE centro_formacion SET cent_nombre = ? WHERE cent_id = ?");
-        return $stmt->execute([
+        $sql = "UPDATE centro_formacion SET cent_nombre = ?, correo = ?, estado = ?";
+        $params = [
             $data['cent_nombre'],
-            $id
-        ]);
+            $data['correo'] ?? null,
+            $data['estado'] ?? 'Activo'
+        ];
+
+        if (!empty($data['password'])) {
+            $sql .= ", password = ?";
+            $params[] = password_hash($data['password'], PASSWORD_BCRYPT);
+        }
+
+        $sql .= " WHERE cent_id = ?";
+        $params[] = $id;
+
+        $stmt = $this->db->prepare($sql);
+        return $stmt->execute($params);
     }
     
     public function delete($id) {
+        // Antes de eliminar un centro, habría que considerar las restricciones de FK (Instructores, Coordinaciones)
         $stmt = $this->db->prepare("DELETE FROM centro_formacion WHERE cent_id = ?");
         return $stmt->execute([$id]);
     }

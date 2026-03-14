@@ -1,65 +1,194 @@
 <?php
-// Vista manejada por el controlador
+// Vista: Editar Perfil de Instructor (Premium View)
+$registro = $registro ?? [];
+$instructores = $instructores ?? [];
+$competenciasPorPrograma = $competenciasPorPrograma ?? [];
 ?>
 
-<div class="main-content">
-    <div class="form-container">
-        <h2>Editar Competencia de Instructor</h2>
-        <form method="POST">
-            <div class="form-group">
-                <label>Instructor *</label>
-                <select name="INSTRUCTOR_inst_id" class="form-control" required>
-                    <option value="">Seleccione...</option>
-                    <?php foreach ($instructores as $instructor): ?>
-                        <option value="<?php echo safeHtml($instructor, 'inst_id'); ?>" 
-                            <?php echo (safe($registro, 'INSTRUCTOR_inst_id') == safe($instructor, 'inst_id')) ? 'selected' : ''; ?>>
-                            <?php echo safeHtml($instructor, 'inst_nombres') . ' ' . safeHtml($instructor, 'inst_apellidos'); ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
+<style>
+    :root {
+        --sena-green: #39A900;
+        --sena-dark-green: #2e7d32;
+        --slate-900: #0f172a;
+        --slate-800: #1e293b;
+        --slate-700: #334155;
+        --slate-500: #64748b;
+        --white: #ffffff;
+    }
+    /* Container */
+    .premium-form-container {
+        background: #f8fafc;
+        min-height: 100vh;
+        padding-bottom: 60px;
+    }
 
-            <div class="form-group">
-                <label>Programa *</label>
-                <select name="COMPETxPROGRAMA_PROGRAMA_prog_id" class="form-control" required>
-                    <option value="">Seleccione...</option>
-                    <?php foreach ($programas as $programa): ?>
-                        <option value="<?php echo safeHtml($programa, 'prog_codigo'); ?>"
-                            <?php echo (safe($registro, 'COMPETxPROGRAMA_PROGRAMA_prog_id') == safe($programa, 'prog_codigo') || safe($registro, 'prog_id') == safe($programa, 'prog_codigo')) ? 'selected' : ''; ?>>
-                            <?php echo safeHtml($programa, 'prog_denominacion'); ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
+    /* Hero Section */
+    .form-hero {
+        background: linear-gradient(135deg, #064e3b 0%, #39A900 100%);
+        padding: 60px 40px;
+        border-radius: 0 0 40px 40px;
+        color: white;
+        margin-bottom: 40px;
+    }
 
-            <div class="form-group">
-                <label>Competencia *</label>
-                <select name="COMPETxPROGRAMA_COMPETENCIA_comp_id" class="form-control" required>
-                    <option value="">Seleccione...</option>
-                    <?php foreach ($competencias as $competencia): ?>
-                        <option value="<?php echo safeHtml($competencia, 'comp_id'); ?>"
-                            <?php echo (safe($registro, 'COMPETxPROGRAMA_COMPETENCIA_comp_id') == safe($competencia, 'comp_id') || safe($registro, 'comp_id') == safe($competencia, 'comp_id')) ? 'selected' : ''; ?>>
-                            <?php echo safeHtml($competencia, 'comp_nombre_corto') . ' - ' . safeHtml($competencia, 'comp_nombre_unidad_competencia'); ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
+    .hero-container {
+        max-width: 800px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 32px;
+    }
 
-            <div class="form-group">
-                <label>Fecha de Vigencia *</label>
-                <input type="date" name="inscomp_vigencia" class="form-control" 
-                    value="<?php echo safeHtml($registro, 'inscomp_vigencia'); ?>" required>
-                <small style="color: #6b7280; font-size: 12px; margin-top: 4px; display: block;">
-                    Fecha hasta la cual el instructor está certificado para impartir esta competencia
-                </small>
-            </div>
+    .hero-icon {
+        width: 80px; height: 80px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px dashed rgba(255, 255, 255, 0.2);
+        border-radius: 24px;
+        display: flex; align-items: center; justify-content: center;
+        color: var(--sena-green);
+    }
 
-            <div class="btn-group">
-                <button type="submit" class="btn btn-primary">Actualizar</button>
-                <a href="index.php" class="btn btn-secondary">Cancelar</a>
+    .hero-text h1 {
+        font-size: 32px;
+        font-weight: 950;
+        margin: 0;
+        letter-spacing: -1.5px;
+        color: white !important;
+    }
+
+    /* Form */
+    .form-content-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    .premium-card {
+        background: white;
+        border-radius: 32px;
+        padding: 40px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        border: 1px solid #eef2f6;
+    }
+
+    .field-wrap { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+    .field-label { font-size: 11px; font-weight: 800; color: #94a3b8; text-transform: uppercase; }
+
+    .premium-select, .premium-input {
+        width: 100%;
+        padding: 18px;
+        background: #f8fafc;
+        border: 2px solid #f1f5f9;
+        border-radius: 20px;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--slate-800);
+        transition: all 0.3s ease;
+    }
+
+    .premium-select:focus, .premium-input:focus { border-color: var(--sena-green); background: white; outline: none; }
+
+    .btn-update-profile {
+        background: var(--slate-900);
+        color: white;
+        padding: 20px 48px;
+        border-radius: 20px;
+        font-weight: 800;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center; gap: 12px;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+    }
+
+    .btn-update-profile:hover { transform: translateY(-2px); background: #000; }
+</style>
+
+<div class="main-content premium-editar-wrapper">
+    <div class="editar-hero">
+        <div class="hero-container">
+            <div class="hero-icon"><i data-lucide="edit-3" style="width: 40px; height: 40px;"></i></div>
+            <div class="hero-text">
+                <h1>Actualizar Habilitación</h1>
+                <p>Modificando el registro de competencia para: <?php echo htmlspecialchars($registro['instructor_nombre'] ?? 'Instructor'); ?>.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-content-container">
+        <?php if (isset($_SESSION['error'])): ?>
+            <div style="background: #fef2f2; color: #991b1b; padding: 20px; border-radius: 24px; border: 1px solid #fee2e2; margin-bottom: 30px; font-weight: 700;">
+                <i data-lucide="alert-circle" style="display: inline; vertical-align: middle; margin-right: 8px;"></i>
+                <?php echo $_SESSION['error']; unset($_SESSION['error']); ?>
+            </div>
+        <?php endif; ?>
+
+        <form method="POST" id="v-edit-form">
+            <div class="premium-card">
+                
+                <div class="field-wrap">
+                    <label class="field-label">Instructor Responsable</label>
+                    <select name="INSTRUCTOR_inst_id" class="premium-select" required>
+                        <?php foreach($instructores as $i): ?>
+                            <option value="<?php echo $i['inst_id']; ?>" <?php echo ($registro['INSTRUCTOR_inst_id'] ?? '') == $i['inst_id'] ? 'selected' : ''; ?>>
+                                <?php echo htmlspecialchars($i['inst_nombres'].' '.$i['inst_apellidos']); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div class="field-wrap">
+                    <label class="field-label">Alineación Programa + Competencia</label>
+                    <select id="v-edit-combo" class="premium-select" required onchange="v_editSplit()">
+                        <?php foreach($competenciasPorPrograma as $cp): ?>
+                            <?php 
+                                $val = ($cp['prog_id'] ?? '') . '|' . ($cp['comp_id'] ?? '');
+                                $text = ($cp['prog_denominacion'] ?? 'N/A') . ' ❱ ' . ($cp['comp_nombre_corto'] ?? 'N/A');
+                                $currVal = ($registro['COMPETxPROGRAMA_PROGRAMA_prog_id'] ?? $registro['prog_id'] ?? '') . '|' . ($registro['COMPETxPROGRAMA_COMPETENCIA_comp_id'] ?? $registro['comp_id'] ?? '');
+                            ?>
+                            <option value="<?php echo htmlspecialchars($val); ?>" <?php echo ($val == $currVal) ? 'selected' : ''; ?>>
+                                <?php echo htmlspecialchars($text); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <input type="hidden" name="COMPETxPROGRAMA_PROGRAMA_prog_id" id="v-edit-hidden-prog">
+                    <input type="hidden" name="COMPETxPROGRAMA_COMPETENCIA_comp_id" id="v-edit-hidden-comp">
+                </div>
+
+                <div class="field-wrap">
+                    <label class="field-label">Nueva Fecha de Vigencia</label>
+                    <input type="date" name="inscomp_vigencia" class="premium-input" required 
+                           value="<?php echo $registro['inscomp_vigencia'] ?? ''; ?>">
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 16px; margin-top: 40px;">
+                    <a href="<?php echo BASE_PATH; ?>instru_competencia" style="text-decoration: none; padding: 20px 40px; border-radius: 20px; background: #f1f5f9; color: var(--slate-500); font-weight: 800;">Cancelar</a>
+                    <button type="submit" class="btn-update-profile">
+                        <i data-lucide="save"></i> Actualizar Perfil
+                    </button>
+                </div>
             </div>
         </form>
     </div>
 </div>
 
-<?php // Footer incluido por BaseController ?>
+<script>
+    function v_editSplit() {
+        const combo = document.getElementById('v-edit-combo');
+        const v = combo.value;
+        if(v) {
+            const p = v.split('|');
+            document.getElementById('v-edit-hidden-prog').value = p[0];
+            document.getElementById('v-edit-hidden-comp').value = p[1];
+        }
+    }
+
+    document.getElementById('v-edit-form').addEventListener('submit', function(e) {
+        v_editSplit();
+    });
+
+    // Init
+    window.addEventListener('DOMContentLoaded', v_editSplit);
+
+    if(typeof lucide !== 'undefined') lucide.createIcons();
+</script>

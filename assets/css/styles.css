@@ -429,28 +429,7 @@ li {
     stroke-width: 2;
 }
 
-/* Notification Badge */
-.navbar-notifications {
-    position: relative;
-}
-
-.notification-badge {
-    position: absolute;
-    top: -4px;
-    right: -4px;
-    background: #ef4444;
-    color: white;
-    font-size: 10px;
-    font-weight: 700;
-    padding: 2px 6px;
-    border-radius: 10px;
-    min-width: 18px;
-    text-align: center;
-    line-height: 1.2;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-}
-
-/* Navbar User Section */
+/* Dropdown del botón Agregar */
 .navbar-user {
     display: flex;
     align-items: center;
@@ -491,141 +470,6 @@ li {
 
 /* ========== DROPDOWNS Y MODALES ========== */
 
-/* Dropdown de Notificaciones */
-.notifications-dropdown {
-    position: absolute;
-    top: calc(100% + 10px);
-    right: 0;
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
-    min-width: 360px;
-    max-width: 400px;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-10px);
-    transition: all 0.3s ease;
-    z-index: 1000;
-    border: 1px solid #e5e7eb;
-}
-
-.notifications-dropdown.active {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-}
-
-.notifications-header {
-    padding: 16px 20px;
-    border-bottom: 1px solid #e5e7eb;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.notifications-header h3 {
-    font-size: 16px;
-    font-weight: 700;
-    color: #1f2937;
-    margin: 0;
-}
-
-.mark-all-read {
-    font-size: 13px;
-    color: #39A900;
-    cursor: pointer;
-    text-decoration: none;
-    font-weight: 600;
-}
-
-.mark-all-read:hover {
-    text-decoration: underline;
-}
-
-.notifications-list {
-    max-height: 400px;
-    overflow-y: auto;
-}
-
-.notification-item {
-    padding: 16px 20px;
-    border-bottom: 1px solid #f3f4f6;
-    cursor: pointer;
-    transition: background 0.2s ease;
-}
-
-.notification-item:hover {
-    background: #f9fafb;
-}
-
-.notification-item:last-child {
-    border-bottom: none;
-}
-
-.notification-item.unread {
-    background: #f0f9ff;
-}
-
-.notification-item.unread::before {
-    content: '';
-    position: absolute;
-    left: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 8px;
-    height: 8px;
-    background: #39A900;
-    border-radius: 50%;
-}
-
-.notification-title {
-    font-size: 14px;
-    font-weight: 600;
-    color: #1f2937;
-    margin-bottom: 4px;
-}
-
-.notification-message {
-    font-size: 13px;
-    color: #6b7280;
-    margin-bottom: 6px;
-    line-height: 1.4;
-}
-
-.notification-time {
-    font-size: 12px;
-    color: #9ca3af;
-}
-
-.notifications-footer {
-    padding: 12px 20px;
-    border-top: 1px solid #e5e7eb;
-    text-align: center;
-}
-
-.view-all-notifications {
-    font-size: 13px;
-    color: #39A900;
-    text-decoration: none;
-    font-weight: 600;
-}
-
-.view-all-notifications:hover {
-    text-decoration: underline;
-}
-
-.empty-notifications {
-    padding: 40px 20px;
-    text-align: center;
-    color: #9ca3af;
-}
-
-.empty-notifications i {
-    width: 48px;
-    height: 48px;
-    color: #d1d5db;
-    margin-bottom: 12px;
-}
 
 /* Dropdown del botón Agregar */
 .add-dropdown {
@@ -2042,4 +1886,76 @@ select.form-control {
 .logout-btn-sidebar i {
     width: 20px;
     height: 20px;
+}
+
+/* ========== RENDERING OPTIMIZATIONS & FLUID ANIMATIONS ========== */
+/* 
+   These classes improve perceived performance and visual fluidity 
+   without touching the header.
+*/
+
+/* 1. GPU Acceleration for heavy containers */
+.main-content,
+.table-container,
+.form-container,
+.stats-container,
+.stat-card {
+    will-change: transform, opacity;
+}
+
+/* 2. Fluid Scroll Animations */
+.animate-on-scroll {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-on-scroll.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* 3. Staggered Delays for grid items */
+.stagger-1 {
+    transition-delay: 0.1s;
+}
+
+.stagger-2 {
+    transition-delay: 0.2s;
+}
+
+.stagger-3 {
+    transition-delay: 0.3s;
+}
+
+.stagger-4 {
+    transition-delay: 0.4s;
+}
+
+.stagger-5 {
+    transition-delay: 0.5s;
+}
+
+/* 4. Page Load Fade In */
+@keyframes fadeInMain {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.main-content {
+    animation: fadeInMain 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* 5. DOM Rendering Optimization for Heavy Tables */
+.table-section,
+.table-container {
+    content-visibility: auto;
+    contain-intrinsic-size: 800px;
 }

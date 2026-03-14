@@ -57,6 +57,7 @@ class DashboardController extends BaseController {
         $usuario_id = $_SESSION['usuario_id'] ?? $_SESSION['id'] ?? null;
         $instructor_id = $_SESSION['instructor_id'] ?? null;
         $esInstructor = ($rol === 'Instructor');
+        $ultimosProgramas = [];
 
         // Definir título de la página
         $pageTitle = 'Dashboard Principal';
@@ -65,29 +66,10 @@ class DashboardController extends BaseController {
         
         try {
             if ($rol === 'Instructor') {
-                // Determinar qué instructor estamos viendo
-                $view_instructor_id = isset($_GET['view_instructor_id']) ? (int)$_GET['view_instructor_id'] : $instructor_id;
-                error_log("DASHBOARD_DEBUG: Instructor Role. session_instructor_id: {$instructor_id}, view_instructor_id: {$view_instructor_id}");
+                // El instructor solo ve su propia información
+                $view_instructor_id = $instructor_id;
                 
-                // Obtener la lista de instructores para el selector
-                $instructores = $this->instructorModel->getActivos();
-                
-                if ($view_instructor_id == $instructor_id) {
-                    $instructor_info = [
-                        'inst_id' => $instructor_id,
-                        'inst_nombres' => $_SESSION['usuario_nombre'] ?? $_SESSION['nombre'],
-                        'is_owner' => true
-                    ];
-                } else {
-                    $viewed_instructor = $this->instructorModel->getById($view_instructor_id);
-                    $instructor_info = [
-                        'inst_id' => $view_instructor_id,
-                        'inst_nombres' => $viewed_instructor ? $viewed_instructor['inst_nombres'] . ' ' . $viewed_instructor['inst_apellidos'] : 'Instructor Desconocido',
-                        'is_owner' => false
-                    ];
-                }
-                
-                // Estadísticas filtradas para el instructor visualizado
+                // Estadísticas para el instructor en sesión
                 $totalFichas = $this->asignacionModel->countFichasByInstructor($view_instructor_id);
                 $totalAsignaciones = $this->asignacionModel->countByInstructor($view_instructor_id);
                 $asignacionesActivas = $this->asignacionModel->countActivasByInstructor($view_instructor_id);

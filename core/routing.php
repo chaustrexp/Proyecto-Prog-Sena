@@ -42,6 +42,7 @@ if (!$isAuthRoute && isset($_SESSION['usuario_rol'])) {
         if ($rol === 'Instructor') {
             $modulosPermitidos = ['dashboard', 'instructor_dashboard', 'auth', 'index', 'index.php'];
             $accesoPermitido = in_array($requestModule, $modulosPermitidos) || 
+                              ($requestModule === 'instructor' && $requestAction === 'profile') ||
                               ($requestModule === 'asignacion' && $requestAction === 'getCalendar') || 
                               (empty($requestModule));
                               
@@ -99,13 +100,15 @@ if (str_ends_with($action, '.php')) {
 
 // Si solo viene el módulo sin acción, redirigir a módulo/index
 if (empty($parts[1]) && !empty($module) && $module !== 'dashboard') {
-    header("Location: {$basePath}{$module}/index");
+    $queryString = !empty($_SERVER['QUERY_STRING']) ? '?' . $_SERVER['QUERY_STRING'] : '';
+    header("Location: {$basePath}{$module}/index{$queryString}");
     exit;
 }
 
 // Si es dashboard sin acción, redirigir a dashboard/index
 if ($module === 'dashboard' && empty($parts[1])) {
-    header("Location: {$basePath}dashboard/index");
+    $queryString = !empty($_SERVER['QUERY_STRING']) ? '?' . $_SERVER['QUERY_STRING'] : '';
+    header("Location: {$basePath}dashboard/index{$queryString}");
     exit;
 }
 
@@ -168,7 +171,7 @@ $routes = [
     'instructor' => [
         'controller' => 'InstructorController',
         'file' => 'controller/InstructorController.php',
-        'actions' => ['index', 'crear', 'store', 'ver', 'editar', 'update', 'eliminar'],
+        'actions' => ['index', 'crear', 'store', 'ver', 'editar', 'update', 'eliminar', 'profile'],
         'action_map' => [
             'create' => 'crear',
             'show' => 'ver',

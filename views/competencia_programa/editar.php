@@ -1,40 +1,182 @@
 <?php
-// Vista manejada por el controlador
+// Vista: Editar Vinculación Curricular (Premium View)
+$it = $registro ?? null;
+$programas = $programas ?? [];
+$competencias = $competencias ?? [];
 ?>
 
-<div class="main-content">
-    <div class="form-container">
-        <h2>Editar Relación Competencia-Programa</h2>
+<style>
+    :root {
+        --sena-green: #39A900;
+        --sena-dark-green: #2e7d32;
+        --slate-900: #0f172a;
+        --slate-800: #1e293b;
+        --slate-700: #334155;
+        --slate-500: #64748b;
+        --white: #ffffff;
+    }
+
+    .premium-edit-mapping-wrapper {
+        background: #f8fafc;
+        min-height: 100vh;
+        padding-bottom: 80px;
+    }
+
+    /* Hero */
+    .edit-hero {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        padding: 60px 40px;
+        border-radius: 0 0 40px 40px;
+        color: white;
+        margin-bottom: 40px;
+    }
+
+    .hero-container {
+        max-width: 800px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 32px;
+    }
+
+    .hero-icon {
+        width: 80px; height: 80px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px dashed rgba(255, 255, 255, 0.2);
+        border-radius: 24px;
+        display: flex; align-items: center; justify-content: center;
+        color: var(--sena-green);
+    }
+
+    .hero-text h1 {
+        font-size: 32px;
+        font-weight: 950;
+        margin: 0;
+        letter-spacing: -1.5px;
+        color: white !important;
+    }
+
+    /* Form */
+    .form-content-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    .premium-card {
+        background: white;
+        border-radius: 32px;
+        padding: 40px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        border: 1px solid #eef2f6;
+    }
+
+    .field-wrap { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+    .field-label { font-size: 11px; font-weight: 800; color: var(--slate-500); text-transform: uppercase; }
+
+    .premium-select {
+        width: 100%;
+        padding: 18px;
+        background: #f8fafc;
+        border: 2px solid #f1f5f9;
+        border-radius: 20px;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--slate-800);
+        transition: all 0.3s ease;
+        appearance: none;
+        cursor: pointer;
+    }
+
+    .premium-select:focus {
+        border-color: var(--sena-green);
+        background: white;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(57, 169, 0, 0.05);
+    }
+
+    .connector-box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 60px;
+        margin-bottom: 24px;
+        color: #cbd5e1;
+    }
+
+    .btn-update-mapping {
+        background: var(--sena-green);
+        color: white;
+        padding: 20px 48px;
+        border-radius: 20px;
+        font-weight: 800;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 10px 25px rgba(57, 169, 0, 0.2);
+    }
+
+    .btn-update-mapping:hover { transform: translateY(-2px); background: var(--sena-dark-green); }
+</style>
+
+<div class="main-content premium-edit-mapping-wrapper">
+    <div class="edit-hero">
+        <div class="hero-container">
+            <div class="hero-icon"><i data-lucide="edit-3" style="width: 40px; height: 40px;"></i></div>
+            <div class="hero-text">
+                <h1>Modificar Vinculación</h1>
+                <p>Ajuste la relación curricular para el registro administrativo actual.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-content-container">
         <form method="POST">
-            <div class="form-group">
-                <label>Competencia *</label>
-                <select name="competencia_id" class="form-control" required>
-                    <option value="">Seleccione...</option>
-                    <?php foreach ($competencias as $competencia): ?>
-                        <option value="<?php echo safeHtml($competencia, 'comp_id'); ?>" 
-                                <?php echo (safe($registro, 'COMPETENCIA_comp_id') == safe($competencia, 'comp_id')) ? 'selected' : ''; ?>>
-                            <?php echo safeHtml($competencia, 'comp_nombre_corto'); ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            
-            <div class="form-group">
-                <label>Programa *</label>
-                <select name="programa_id" class="form-control" required>
-                    <option value="">Seleccione...</option>
-                    <?php foreach ($programas as $programa): ?>
-                        <option value="<?php echo safeHtml($programa, 'prog_codigo'); ?>" 
-                                <?php echo (safe($registro, 'PROGRAMA_prog_codigo') == safe($programa, 'prog_codigo')) ? 'selected' : ''; ?>>
-                            <?php echo safeHtml($programa, 'prog_denominacion'); ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div class="btn-group">
-                <button type="submit" class="btn btn-primary">Actualizar</button>
-                <a href="<?php echo BASE_PATH; ?>competencia_programa" class="btn btn-secondary">Cancelar</a>
+            <div class="premium-card">
+                
+                <div class="field-wrap">
+                    <label class="field-label">Programa de Formación</label>
+                    <select name="programa_id" class="premium-select" required>
+                        <option value="">Seleccione el programa...</option>
+                        <?php foreach($programas as $p): ?>
+                            <option value="<?php echo htmlspecialchars($p['prog_codigo']); ?>" 
+                                    <?php echo (isset($it['PROGRAMA_prog_codigo']) && $it['PROGRAMA_prog_codigo'] == $p['prog_codigo']) ? 'selected' : ''; ?>>
+                                <?php echo htmlspecialchars($p['prog_denominacion']); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div class="connector-box">
+                    <i data-lucide="refresh-cw" style="width: 30px; height: 30px;"></i>
+                </div>
+
+                <div class="field-wrap">
+                    <label class="field-label">Estándar de Competencia</label>
+                    <select name="competencia_id" class="premium-select" required>
+                        <option value="">Seleccione la competencia...</option>
+                        <?php foreach($competencias as $c): ?>
+                            <option value="<?php echo $c['comp_id']; ?>" 
+                                    <?php echo (isset($it['COMPETENCIA_comp_id']) && $it['COMPETENCIA_comp_id'] == $c['comp_id']) ? 'selected' : ''; ?>>
+                                [<?php echo $c['comp_nombre_corto']; ?>] <?php echo mb_strimwidth($c['comp_nombre_unidad_competencia'], 0, 80, "..."); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 16px; margin-top: 40px;">
+                    <a href="<?php echo BASE_PATH; ?>competencia_programa" style="text-decoration: none; padding: 20px 40px; border-radius: 20px; background: #f1f5f9; color: var(--slate-500); font-weight: 800;">Descartar</a>
+                    <button type="submit" class="btn-update-mapping">
+                        <i data-lucide="save"></i> Guardar Cambios
+                    </button>
+                </div>
             </div>
         </form>
     </div>
 </div>
+
+<script>
+    if(typeof lucide !== 'undefined') lucide.createIcons();
+</script>

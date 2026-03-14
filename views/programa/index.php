@@ -1,162 +1,329 @@
 <?php
-// Vista de listado de programas
-// Los datos vienen del controlador: $pageTitle, $registros
+// Vista de index programa (Vista Administrativa Premium)
+$registros = $registros ?? [];
 ?>
 
-<div class="main-content">
-    <!-- Header Elegante pero Simple -->
-    <div style="padding: 32px 32px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb;">
-        <div>
-            <h1 style="font-size: 28px; font-weight: 700; color: #1f2937; margin: 0 0 4px;">Programas de Formación</h1>
-            <p style="font-size: 14px; color: #6b7280; margin: 0;">Gestiona los programas académicos del SENA</p>
-        </div>
-        <?php if ($_SESSION['usuario_rol'] === 'Administrador'): ?>
-        <a href="<?php echo BASE_PATH; ?>programa/create" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 8px;">
-            <i data-lucide="plus" style="width: 18px; height: 18px;"></i>
-            Nuevo Programa
-        </a>
-        <?php endif; ?>
-    </div>
+<style>
+    :root {
+        --sena-green: #39A900;
+        --sena-dark-green: #064e3b;
+        --slate-900: #0f172a;
+        --slate-800: #1e293b;
+        --slate-700: #334155;
+        --slate-600: #475569;
+        --slate-500: #64748b;
+        --white: #ffffff;
+    }
 
-    <!-- Alert Messages -->
-    <?php if (isset($_SESSION['success'])): ?>
-        <div class="alert alert-success" style="margin: 24px 32px;">
-            ✓ <?php echo $_SESSION['success']; unset($_SESSION['success']); ?>
-        </div>
-    <?php endif; ?>
-    
-    <?php if (isset($_SESSION['error'])): ?>
-        <div class="alert alert-error" style="margin: 24px 32px;">
-            ✗ <?php echo $_SESSION['error']; unset($_SESSION['error']); ?>
-        </div>
-    <?php endif; ?>
+    .premium-list-container {
+        background: #f8fafc;
+        min-height: 100vh;
+        padding-bottom: 60px;
+    }
 
-    <!-- Filtros -->
-    <div style="padding: 0 32px 24px;">
-        <?php include __DIR__ . '/../components/filtros.php'; ?>
-        
-        <div class="filtros-container">
-            <div class="filtros-header">
-                <h3>
-                    <i data-lucide="filter" style="width: 18px; height: 18px;"></i>
-                    Filtros
-                </h3>
-                <button onclick="limpiarFiltros('form-filtros-programa')" class="btn-limpiar-filtros">
-                    Limpiar Filtros
-                </button>
-            </div>
-            
-            <form id="form-filtros-programa">
-                <div class="filtros-grid">
-                    <div class="filtro-group">
-                        <label for="filtro-ficha">Número de Ficha</label>
-                        <input type="text" id="filtro-ficha" name="ficha" placeholder="Buscar por número de ficha..." />
-                    </div>
-                    
-                    <div class="filtro-group">
-                        <label for="filtro-nombre">Nombre del Programa</label>
-                        <input type="text" id="filtro-nombre" name="nombre" placeholder="Buscar por nombre..." />
-                    </div>
-                    
-                    <div class="filtro-group">
-                        <label for="filtro-tipo">Tipo</label>
-                        <select id="filtro-tipo" name="tipo">
-                            <option value="">Todos</option>
-                            <option value="Técnico">Técnico</option>
-                            <option value="Tecnólogo">Tecnólogo</option>
-                            <option value="Especialización">Especialización</option>
-                        </select>
-                    </div>
-                    
-                    <div class="filtro-group">
-                        <label for="filtro-titulo">Título</label>
-                        <select id="filtro-titulo" name="titulo">
-                            <option value="">Todos</option>
-                            <?php
-                            // Obtener títulos únicos
-                            $titulos = array_unique(array_column($registros, 'titpro_nombre'));
-                            foreach ($titulos as $titulo):
-                                if ($titulo):
-                            ?>
-                                <option value="<?php echo htmlspecialchars($titulo); ?>">
-                                    <?php echo htmlspecialchars($titulo); ?>
-                                </option>
-                            <?php 
-                                endif;
-                            endforeach; 
-                            ?>
-                        </select>
-                    </div>
+    /* Hero Section */
+    .list-hero {
+        background: linear-gradient(135deg, #064e3b 0%, #39A900 100%);
+        padding: 60px 40px;
+        border-radius: 0 0 40px 40px;
+        color: white;
+        margin-bottom: -40px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-content-wrapper {
+        max-width: 1400px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-title-group h1 {
+        font-size: 42px;
+        font-weight: 950;
+        margin: 0;
+        letter-spacing: -1.5px;
+        color: white !important;
+    }
+
+    .hero-title-group p {
+        font-size: 16px;
+        opacity: 0.9;
+        margin-top: 8px;
+        color: rgba(255,255,255,0.9) !important;
+    }
+
+    .btn-hero-add {
+        background: white;
+        color: var(--sena-green);
+        padding: 16px 32px;
+        border-radius: 18px;
+        font-weight: 800;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        font-size: 15px;
+    }
+
+    .btn-hero-add:hover {
+        transform: translateY(-3px);
+        background: #f8fafc;
+    }
+
+    /* Stats floating */
+    .stats-floating-grid {
+        max-width: 1400px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 24px;
+        padding: 0 40px;
+        position: relative;
+        z-index: 10;
+    }
+
+    .stat-premium-card {
+        background: white;
+        border-radius: 24px;
+        padding: 24px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        border: 1px solid rgba(255,255,255,0.8);
+    }
+
+    .stat-icon-wrapper {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f0fdf4;
+        color: var(--sena-green);
+    }
+
+    .stat-info .stat-value {
+        font-size: 28px;
+        font-weight: 900;
+        color: var(--slate-900);
+    }
+
+    .stat-info .stat-label {
+        font-size: 13px;
+        color: var(--slate-500);
+        margin-top: 4px;
+        font-weight: 700;
+    }
+
+    /* Table */
+    .table-section {
+        max-width: 1400px;
+        margin: 40px auto 0;
+        padding: 0 40px;
+    }
+
+    .premium-table-wrapper {
+        background: white;
+        border-radius: 32px;
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.04);
+        border: 1px solid #eef2f6;
+    }
+
+    .premium-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .premium-table th {
+        padding: 24px;
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--slate-500);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        background: #f8fafc;
+        border-bottom: 2px solid #f1f5f9;
+    }
+
+    .premium-table td {
+        padding: 20px 24px;
+        font-size: 15px;
+        color: var(--slate-700);
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+
+    .prog-type-pill {
+        display: inline-flex;
+        padding: 4px 12px;
+        border-radius: 100px;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .pill-tecnologo { background: #eff6ff; color: #2563eb; }
+    .pill-tecnico { background: #f0fdf4; color: var(--sena-green); }
+    .pill-otro { background: #f1f5f9; color: var(--slate-500); }
+
+    .action-group-premium {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+    }
+
+    .btn-action {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+
+    .btn-view { background: #f0fdf4; color: var(--sena-green); }
+    .btn-edit { background: #eff6ff; color: #2563eb; }
+    .btn-del { background: #fff1f2; color: #e11d48; }
+
+    .btn-action:hover { transform: translateY(-2px); filter: brightness(0.95); }
+</style>
+
+<div class="main-content premium-list-container">
+    <div class="list-hero fade-in">
+        <div class="hero-content-wrapper">
+            <div class="hero-title-group animate-up" style="animation-delay: 0.1s;">
+                <h1>Programas de Formación</h1>
+                <p>Currículo institucional y oferta académica del centro.</p>
+                <div class="glass-premium" style="margin-top: 24px; padding: 12px 24px; border-radius: 100px; display: flex; align-items: center; gap: 12px; max-width: 400px;">
+                    <i data-lucide="search" style="width: 18px; opacity: 0.6;"></i>
+                    <input type="text" placeholder="Buscar por denominación o código..." style="background: transparent; border: none; color: white; width: 100%; outline: none; font-size: 14px; font-weight: 500;">
                 </div>
-                
-                <div id="filtros-activos-form-filtros-programa" class="filtros-activos"></div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Stats Minimalistas (solo 2 cards) -->
-    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; padding: 24px 32px;">
-        <div style="background: white; padding: 20px; border-radius: 12px; border: 1px solid #e5e7eb;">
-            <div style="font-size: 13px; color: #6b7280; margin-bottom: 8px;">Total Programas</div>
-            <div style="font-size: 32px; font-weight: 700; color: #39A900;"><?php echo count($registros); ?></div>
-        </div>
-        <div style="background: white; padding: 20px; border-radius: 12px; border: 1px solid #e5e7eb;">
-            <div style="font-size: 13px; color: #6b7280; margin-bottom: 8px;">Programas Activos</div>
-            <div style="font-size: 32px; font-weight: 700; color: #3b82f6;">
-                <?php echo count($registros); ?> <span style="font-size: 16px; color: #6b7280;">programas</span>
+            </div>
+            <div class="hero-actions animate-up" style="animation-delay: 0.2s;">
+                <a href="<?php echo BASE_PATH; ?>programa/create" class="btn-hero-add">
+                    <i data-lucide="plus-circle"></i>
+                    Nuevo Programa
+                </a>
             </div>
         </div>
     </div>
 
-    <!-- Table Limpia -->
-    <div style="padding: 0 32px 32px;">
-        <div style="background: white; border-radius: 12px; border: 1px solid #e5e7eb; overflow: hidden;">
-            <table id="tabla-datos" style="width: 100%; border-collapse: collapse;">
+    <div class="stats-floating-grid">
+        <div class="stat-premium-card animate-up" style="animation-delay: 0.3s;">
+            <div class="stat-icon-wrapper">
+                <i data-lucide="book-open"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value"><?php echo count($registros); ?></div>
+                <div class="stat-label">Total Programas</div>
+            </div>
+        </div>
+        <div class="stat-premium-card animate-up" style="animation-delay: 0.4s;">
+            <div class="stat-icon-wrapper" style="background: #eff6ff; color: #2563eb;">
+                <i data-lucide="graduation-cap"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">Activos</div>
+                <div class="stat-label">Oferta Vigente</div>
+            </div>
+        </div>
+        <div class="stat-premium-card animate-up" style="animation-delay: 0.5s;">
+            <div class="stat-icon-wrapper" style="background: #fdf2f8; color: #db2777;">
+                <i data-lucide="award"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">SENA</div>
+                <div class="stat-label">Calidad Certificada</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-section animate-up" style="animation-delay: 0.6s;">
+        <!-- Mensajes de Estado -->
+        <?php if (isset($_SESSION['success'])): ?>
+            <div style="background: #dcfce7; color: #166534; padding: 18px 24px; border-radius: 20px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; font-weight: 700; border: 1px solid #bbf7d0;">
+                <i data-lucide="check-circle"></i>
+                <?php echo htmlspecialchars($_SESSION['success']); unset($_SESSION['success']); ?>
+            </div>
+        <?php endif; ?>
+
+        <div class="premium-table-wrapper">
+            <table class="premium-table">
                 <thead>
-                    <tr style="background: #f9fafb; border-bottom: 1px solid #e5e7eb;">
-                        <th style="padding: 16px; text-align: left; font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase;">Fichas</th>
-                        <th style="padding: 16px; text-align: left; font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase;">Nombre del Programa</th>
-                        <th style="padding: 16px; text-align: left; font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase;">Tipo</th>
-                        <th style="padding: 16px; text-align: left; font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase;">Título</th>
-                        <th style="padding: 16px; text-align: right; font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase;">Acciones</th>
+                    <tr>
+                        <th style="width: 100px;">Código</th>
+                        <th>Denominación del Programa</th>
+                        <th>Nivel / Tipo</th>
+                        <th>Fichas Asociadas</th>
+                        <th style="text-align: right;">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($registros)): ?>
-                    <tr>
-                        <td colspan="5" style="text-align: center; padding: 60px 20px; color: #6b7280;">
-                            <div style="font-size: 48px; margin-bottom: 16px;">📚</div>
-                            <p style="margin: 0 0 16px; font-size: 16px;">No hay programas registrados</p>
-                            <?php if ($_SESSION['usuario_rol'] === 'Administrador'): ?>
-                                <a href="<?php echo BASE_PATH; ?>programa/create" class="btn btn-primary btn-sm">Crear Primer Programa</a>
-                            <?php endif; ?>
-                        </td>
-                    </tr>
-                    <?php else: ?>
-                        <?php foreach ($registros as $registro): ?>
-                        <tr style="border-bottom: 1px solid #f3f4f6; transition: background 0.2s;">
-                            <td style="padding: 16px;" data-filtro="ficha">
-                                <strong style="color: #39A900; font-size: 14px;"><?php echo htmlspecialchars($registro['fichas_numeros'] ?? 'Sin fichas'); ?></strong>
-                            </td>
-                            <td style="padding: 16px;" data-filtro="nombre">
-                                <div style="font-weight: 600; color: #1f2937;"><?php echo htmlspecialchars($registro['prog_denominacion']); ?></div>
-                            </td>
-                            <td style="padding: 16px; color: #6b7280;" data-filtro="tipo">
-                                <?php echo htmlspecialchars($registro['prog_tipo'] ?? 'No especificado'); ?>
-                            </td>
-                            <td style="padding: 16px;" data-filtro="titulo">
-                                <span style="background: #E8F5E8; color: #39A900; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;">
-                                    <?php echo htmlspecialchars($registro['titpro_nombre'] ?? 'Sin título'); ?>
-                                </span>
-                            </td>
-                            <td style="padding: 16px;">
-                                <div class="btn-group" style="justify-content: flex-end;">
-                                    <a href="<?php echo BASE_PATH; ?>programa/show/<?php echo $registro['prog_codigo']; ?>" class="btn btn-secondary btn-sm">Ver</a>
-                                    <a href="<?php echo BASE_PATH; ?>programa/edit/<?php echo $registro['prog_codigo']; ?>" class="btn btn-primary btn-sm">Editar</a>
-                                    <button onclick="confirmarProgramaEliminacion(<?php echo $registro['prog_codigo']; ?>)" class="btn btn-danger btn-sm">Eliminar</button>
-                                </div>
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 80px 40px;">
+                                <i data-lucide="book" style="width: 48px; opacity: 0.1; margin-bottom: 16px;"></i>
+                                <p style="font-weight: 800; color: var(--slate-500);">No se encontraron programas registrados</p>
                             </td>
                         </tr>
+                    <?php else: ?>
+                        <?php foreach ($registros as $it): ?>
+                            <tr>
+                                <td><span style="font-weight: 800; color: var(--slate-900);">#<?php echo $it['prog_codigo']; ?></span></td>
+                                <td>
+                                    <div style="display: flex; flex-direction: column;">
+                                        <span style="font-weight: 800; color: var(--slate-900); font-size: 16px;">
+                                            <?php echo htmlspecialchars($it['prog_denominacion']); ?>
+                                        </span>
+                                        <span style="font-size: 12px; color: var(--slate-500); font-weight: 600;">
+                                            <?php echo htmlspecialchars($it['titpro_nombre']); ?>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <?php 
+                                    $pillClass = 'pill-otro';
+                                    if (stripos($it['prog_tipo'], 'tecnólogo') !== false) $pillClass = 'pill-tecnologo';
+                                    if (stripos($it['prog_tipo'], 'técnico') !== false) $pillClass = 'pill-tecnico';
+                                    ?>
+                                    <span class="prog-type-pill <?php echo $pillClass; ?>">
+                                        <?php echo htmlspecialchars($it['prog_tipo']); ?>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div style="max-width: 250px; font-size: 13px; color: var(--slate-500);">
+                                        <?php echo !empty($it['fichas_numeros']) ? htmlspecialchars($it['fichas_numeros']) : '<span style="opacity: 0.5;">Sin fichas</span>'; ?>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="action-group-premium">
+                                        <a href="<?php echo BASE_PATH; ?>programa/show/<?php echo $it['prog_codigo']; ?>" class="btn-action btn-view">
+                                            <i data-lucide="eye" style="width: 18px;"></i>
+                                        </a>
+                                        <a href="<?php echo BASE_PATH; ?>programa/edit/<?php echo $it['prog_codigo']; ?>" class="btn-action btn-edit">
+                                            <i data-lucide="edit-3" style="width: 18px;"></i>
+                                        </a>
+                                        <a href="<?php echo BASE_PATH; ?>programa/delete/<?php echo $it['prog_codigo']; ?>" 
+                                           onclick="return confirm('¿Eliminar este programa?')" class="btn-action btn-del">
+                                            <i data-lucide="trash-2" style="width: 18px;"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
                         <?php endforeach; ?>
                     <?php endif; ?>
                 </tbody>
@@ -169,41 +336,4 @@
     if (typeof lucide !== 'undefined') {
         lucide.createIcons();
     }
-    
-    // Hover effect en filas
-    document.querySelectorAll('tbody tr').forEach(row => {
-        row.addEventListener('mouseenter', function() {
-            this.style.background = '#f9fafb';
-        });
-        row.addEventListener('mouseleave', function() {
-            this.style.background = 'white';
-        });
-    });
-    
-    // Función para confirmar eliminación
-    function confirmarProgramaEliminacion(id) {
-        if (confirm('¿Está seguro de eliminar este programa?')) {
-            window.location.href = `<?php echo BASE_PATH; ?>programa/delete/${id}`;
-        }
-    }
-    
-    // Filtros en tiempo real
-    document.addEventListener('DOMContentLoaded', function() {
-        const form = document.getElementById('form-filtros-programa');
-        const inputs = form.querySelectorAll('input, select');
-        
-        inputs.forEach(input => {
-            input.addEventListener('input', function() {
-                const filtros = {
-                    ficha: document.getElementById('filtro-ficha').value,
-                    nombre: document.getElementById('filtro-nombre').value,
-                    tipo: document.getElementById('filtro-tipo').value,
-                    titulo: document.getElementById('filtro-titulo').value
-                };
-                
-                filtrarTabla(filtros);
-                actualizarFiltrosActivos(filtros, 'form-filtros-programa');
-            });
-        });
-    });
 </script>

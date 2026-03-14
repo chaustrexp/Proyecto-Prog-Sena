@@ -27,30 +27,15 @@ class InstructorDashboardController extends BaseController {
             return;
         }
         
-        // Determinar qué instructor estamos viendo
-        $view_instructor_id = isset($_GET['view_instructor_id']) ? (int)$_GET['view_instructor_id'] : $instructor_id;
+        // El instructor solo ve su propia información
+        $view_instructor_id = $instructor_id;
         
-        // Obtener la lista de instructores para el selector
-        $instructores = $this->instructorModel->getActivos();
-        
-        // Obtener información del usuario/instructor
-        if ($view_instructor_id == $instructor_id) {
-            $instructor_info = [
-                'inst_id' => $instructor_id,
-                'inst_nombres' => $_SESSION['nombre'] ?? $_SESSION['usuario_nombre'],
-                'is_owner' => true
-            ];
-        } else {
-            $viewed_instructor = $this->instructorModel->getById($view_instructor_id);
-            $instructor_info = [
-                'inst_id' => $view_instructor_id,
-                'inst_nombres' => $viewed_instructor ? $viewed_instructor['inst_nombres'] . ' ' . $viewed_instructor['inst_apellidos'] : 'Instructor Desconocido',
-                'is_owner' => false
-            ];
-        }
-        
-        // Obtener información del instructor si es necesario
-        $instructor = $instructor_info;
+        // Información del instructor logueado
+        $instructor_info = [
+            'inst_id' => $instructor_id,
+            'inst_nombres' => $_SESSION['nombre'] ?? $_SESSION['usuario_nombre'],
+            'is_owner' => true
+        ];
         
         // Obtener fichas asignadas al instructor
         $fichas = $this->getFichasInstructor($view_instructor_id);
@@ -178,18 +163,8 @@ class InstructorDashboardController extends BaseController {
             return;
         }
         
-        $view_instructor_id = isset($_GET['view_instructor_id']) ? (int)$_GET['view_instructor_id'] : $instructor_id;
-        
-        // Obtener la lista de instructores para el selector
-        $instructores = $this->instructorModel->getActivos();
-        
-        // Obtener información para el título
-        if ($view_instructor_id == $instructor_id) {
-            $instructor_nombre = $_SESSION['nombre'] ?? $_SESSION['usuario_nombre'];
-        } else {
-            $viewed_instructor = $this->instructorModel->getById($view_instructor_id);
-            $instructor_nombre = $viewed_instructor ? $viewed_instructor['inst_nombres'] . ' ' . $viewed_instructor['inst_apellidos'] : '';
-        }
+        $view_instructor_id = $instructor_id;
+        $instructor_nombre = $_SESSION['nombre'] ?? $_SESSION['usuario_nombre'];
         
         $fichas = $this->getFichasInstructor($view_instructor_id);
         
@@ -228,18 +203,8 @@ class InstructorDashboardController extends BaseController {
             ORDER BY a.asig_fecha_ini DESC
         ");
         
-        $view_instructor_id = isset($_GET['view_instructor_id']) ? (int)$_GET['view_instructor_id'] : $instructor_id;
-        
-        // Obtener la lista de instructores para el selector
-        $instructores = $this->instructorModel->getActivos();
-        
-        // Obtener información para el título
-        if ($view_instructor_id == $instructor_id) {
-            $instructor_nombre = $_SESSION['nombre'] ?? $_SESSION['usuario_nombre'];
-        } else {
-            $viewed_instructor = $this->instructorModel->getById($view_instructor_id);
-            $instructor_nombre = $viewed_instructor ? $viewed_instructor['inst_nombres'] . ' ' . $viewed_instructor['inst_apellidos'] : '';
-        }
+        $view_instructor_id = $instructor_id;
+        $instructor_nombre = $_SESSION['nombre'] ?? $_SESSION['usuario_nombre'];
         
         $stmt->execute([$view_instructor_id]);
         $asignaciones = $stmt->fetchAll();

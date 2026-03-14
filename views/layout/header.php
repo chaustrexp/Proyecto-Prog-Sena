@@ -92,6 +92,11 @@ if ($userRole === 'Coordinador') $bodyRoleClass = 'role-coord';
             <div class="navbar-logo-text">
                 <h2><?php echo htmlspecialchars($pageTitle); ?></h2>
             </div>
+            <?php if ($userRole === 'Administrador'): ?>
+                <div class="role-status-pill" style="margin-left: 20px;">
+                    <span class="role-status-item active">SISTEMA CONTROL</span>
+                </div>
+            <?php endif; ?>
         </div>
         
         <!-- Acciones del Header -->
@@ -143,6 +148,7 @@ if ($userRole === 'Coordinador') $bodyRoleClass = 'role-coord';
         <div class="navbar-profile">
             <div class="user-text">
                 <span class="user-name"><?php echo $_SESSION['usuario_nombre']; ?></span>
+                <span class="user-role-badge"><?php echo $userRole; ?></span>
             </div>
             <div class="user-avatar-nav">
                 <img src="<?php echo BASE_PATH; ?>assets/images/foto-perfil.jpg" alt="Perfil">
