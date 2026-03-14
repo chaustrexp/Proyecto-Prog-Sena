@@ -1,7 +1,20 @@
 <script src="https://unpkg.com/lucide@latest"></script>
 <script>
     // Datos de asignaciones desde PHP
-    const asignaciones = <?php echo json_encode($asignacionesCalendario); ?>;
+    const userRole = '<?php echo $rol; ?>';
+    let rawAsignaciones = <?php echo json_encode($asignacionesCalendario); ?>;
+    
+    // Filtrar fines de semana para el Coordinador
+    if (userRole === 'Coordinador') {
+        rawAsignaciones = rawAsignaciones.filter(asig => {
+            // Nota: Aquí dependemos de que fecha_inicio sea representativa del día de la asignación
+            // En un sistema real, si una asignación dura varios días, habría que filtrar cada día individualmente en el renderizado
+            const day = new Date(asig.fecha_inicio).getDay();
+            return day !== 0 && day !== 6; // Omitir Domingo (0) y Sábado (6)
+        });
+    }
+    
+    const asignaciones = rawAsignaciones;
     const BASE_PATH = '<?php echo BASE_PATH; ?>';
     
     let currentDate = new Date();
@@ -22,11 +35,15 @@
         document.querySelectorAll('.btn-vista').forEach(btn => {
             btn.style.background = 'transparent';
             btn.style.color = '#6b7280';
+            btn.style.boxShadow = 'none';
+            btn.style.fontWeight = '600';
         });
         
         const btnActivo = document.getElementById(`btn${vista.charAt(0).toUpperCase() + vista.slice(1)}`);
         btnActivo.style.background = 'white';
         btnActivo.style.color = '#39A900';
+        btnActivo.style.boxShadow = '0 2px 8px rgba(0,0,0,0.12)';
+        btnActivo.style.fontWeight = '700';
         
         // Actualizar texto de vista
         const textoVista = vista === 'mes' ? 'mensual' : vista === 'semana' ? 'semanal' : 'diaria';
@@ -54,18 +71,22 @@
         // Actualizar título del mes
         document.getElementById('currentMonth').textContent = `${monthNames[currentMonth]} ${currentYear}`;
         
-        let calendarHTML = '<div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px;">';
+        let calendarHTML = `<div style="display: grid; grid-template-columns: repeat(${userRole === 'Coordinador' ? 5 : 7}, 1fr); gap: 8px;">`;
         
-        // Headers de días
-        dayNames.forEach(day => {
+        // Headers de días - Filtrar fines de semana para el Coordinador
+        const visibleDays = userRole === 'Coordinador' ? dayNames.slice(1, 6) : dayNames;
+        
+        visibleDays.forEach(day => {
             calendarHTML += `<div style="text-align: center; font-weight: 600; color: #6b7280; font-size: 12px; padding: 8px 0; text-transform: uppercase;">${day}</div>`;
         });
         
         // Días del mes anterior
-        for (let i = firstDayIndex; i > 0; i--) {
-            calendarHTML += `<div style="min-height: 100px; padding: 8px; background: #f9fafb; border-radius: 8px; opacity: 0.5;">
-                <div style="font-size: 14px; color: #9ca3af; font-weight: 500;">${prevLastDayDate - i + 1}</div>
-            </div>`;
+        if (userRole !== 'Coordinador') {
+            for (let i = firstDayIndex; i > 0; i--) {
+                calendarHTML += `<div style="min-height: 100px; padding: 8px; background: #f9fafb; border-radius: 8px; opacity: 0.5;">
+                    <div style="font-size: 14px; color: #9ca3af; font-weight: 500;">${prevLastDayDate - i + 1}</div>
+                </div>`;
+            }
         }
         
         // Días del mes actual
@@ -74,12 +95,18 @@
             const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
             const isToday = day === today.getDate() && currentMonth === today.getMonth() && currentYear === today.getFullYear();
             
+            // Omitir Sábados y Domingos para el Coordinador
+            const currentDayObj = new Date(currentYear, currentMonth, day);
+            const dayOfWeek = currentDayObj.getDay();
+            if (userRole === 'Coordinador' && (dayOfWeek === 0 || dayOfWeek === 6)) {
+                continue;
+            }
+
             // Buscar asignaciones para este día
             const dayAssignments = asignaciones.filter(a => {
                 const inicio = new Date(a.fecha_inicio);
                 const fin = new Date(a.fecha_fin);
-                const currentDay = new Date(currentYear, currentMonth, day);
-                return currentDay >= inicio && currentDay <= fin;
+                return currentDayObj >= inicio && currentDayObj <= fin;
             });
             
             let dayStyle = 'min-height: 100px; padding: 8px; background: white; border: 1px solid #e5e7eb; border-radius: 8px; transition: all 0.2s;';
@@ -106,12 +133,14 @@
         }
         
         // Días del siguiente mes
-        const remainingDays = 7 - ((firstDayIndex + lastDayDate) % 7);
-        if (remainingDays < 7) {
-            for (let i = 1; i <= remainingDays; i++) {
-                calendarHTML += `<div style="min-height: 100px; padding: 8px; background: #f9fafb; border-radius: 8px; opacity: 0.5;">
-                    <div style="font-size: 14px; color: #9ca3af; font-weight: 500;">${i}</div>
-                </div>`;
+        if (userRole !== 'Coordinador') {
+            const remainingDays = 7 - ((firstDayIndex + lastDayDate) % 7);
+            if (remainingDays < 7) {
+                for (let i = 1; i <= remainingDays; i++) {
+                    calendarHTML += `<div style="min-height: 100px; padding: 8px; background: #f9fafb; border-radius: 8px; opacity: 0.5;">
+                        <div style="font-size: 14px; color: #9ca3af; font-weight: 500;">${i}</div>
+                    </div>`;
+                }
             }
         }
         
@@ -205,10 +234,12 @@
         document.getElementById('currentMonth').textContent = 
             `${startOfWeek.getDate()} ${monthNames[startOfWeek.getMonth()]} - ${endOfWeek.getDate()} ${monthNames[endOfWeek.getMonth()]} ${currentYear}`;
         
-        let calendarHTML = '<div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px;">';
+        const gridColumns = userRole === 'Coordinador' ? 5 : 7;
+        let calendarHTML = `<div style="display: grid; grid-template-columns: repeat(${gridColumns}, 1fr); gap: 8px;">`;
         
         // Headers de días
         for (let i = 0; i < 7; i++) {
+            if (userRole === 'Coordinador' && (i === 0 || i === 6)) continue;
             const day = new Date(startOfWeek);
             day.setDate(startOfWeek.getDate() + i);
             calendarHTML += `<div style="text-align: center; font-weight: 600; color: #6b7280; font-size: 12px; padding: 8px 0; text-transform: uppercase;">
@@ -219,6 +250,7 @@
         // Días de la semana
         const today = new Date();
         for (let i = 0; i < 7; i++) {
+            if (userRole === 'Coordinador' && (i === 0 || i === 6)) continue;
             const day = new Date(startOfWeek);
             day.setDate(startOfWeek.getDate() + i);
             const dateStr = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
@@ -333,32 +365,6 @@
         document.getElementById('calendar').innerHTML = calendarHTML;
         lucide.createIcons();
     }
-    
-    // Event listeners para navegación
-    document.getElementById('prevMonth').addEventListener('click', () => {
-        currentMonth--;
-        if (currentMonth < 0) {
-            currentMonth = 11;
-            currentYear--;
-        }
-        renderCalendar();
-    });
-    
-    document.getElementById('nextMonth').addEventListener('click', () => {
-        currentMonth++;
-        if (currentMonth > 11) {
-            currentMonth = 0;
-            currentYear++;
-        }
-        renderCalendar();
-    });
-    
-    document.getElementById('todayBtn').addEventListener('click', () => {
-        const today = new Date();
-        currentMonth = today.getMonth();
-        currentYear = today.getFullYear();
-        renderCalendar();
-    });
     
     // Renderizar calendario inicial
     renderCalendar();
@@ -485,55 +491,127 @@
                     return;
                 }
 
+                const estadoIcon = data.estado === 'Activa' ? '✅' : data.estado === 'Pendiente' ? '⏳' : '🔴';
+
                 const modal = `
-                    <div id="modalDetalle" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 10000; padding: 20px;" onclick="if(event.target.id==='modalDetalle') this.remove()">
-                        <div style="background: white; border-radius: 12px; max-width: 600px; width: 100%; box-shadow: 0 25px 70px rgba(0,0,0,0.4); overflow: hidden;" onclick="event.stopPropagation()">
+                    <div id="modalDetalle" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 10000; padding: 20px;" onclick="if(event.target.id==='modalDetalle') this.remove()">
+                        <div style="background: white; border-radius: 20px; max-width: 520px; width: 100%; box-shadow: 0 30px 80px rgba(0,0,0,0.3); overflow: hidden; animation: modalFadeIn 0.2s ease;" onclick="event.stopPropagation()">
                             
                             <!-- Header -->
-                            <div style="background: linear-gradient(135deg, #39A900 0%, #007832 100%); padding: 24px; color: white;">
-                                <h3 style="font-size: 22px; font-weight: 700; margin: 0 0 4px;">Detalle de Asignación</h3>
-                                <p style="font-size: 14px; margin: 0; opacity: 0.95;">ID: ${data.id}</p>
+                            <div style="background: linear-gradient(135deg, #39A900 0%, #007832 100%); padding: 28px 28px 20px; color: white; position: relative;">
+                                <button onclick="document.getElementById('modalDetalle').remove()" style="position: absolute; top: 16px; right: 16px; background: rgba(255,255,255,0.2); border: none; color: white; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.35)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">×</button>
+                                <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; margin-bottom: 6px;">Asignación</div>
+                                <h3 style="font-size: 26px; font-weight: 800; margin: 0 0 4px; letter-spacing: -0.5px;">ID # ${data.id}</h3>
+                                <span style="display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;">
+                                    ${estadoIcon} ${data.estado}
+                                </span>
                             </div>
 
                             <!-- Contenido -->
-                            <div style="padding: 24px;">
-                                <!-- Estado -->
-                                <div style="background: ${data.estado_bg}; border-left: 4px solid ${data.estado_color}; padding: 16px; border-radius: 8px; margin-bottom: 24px;">
-                                    <div style="font-weight: 700; color: ${data.estado_color}; font-size: 16px; margin-bottom: 4px;">
-                                        ${data.estado === 'Activa' ? '✓' : data.estado === 'Pendiente' ? '⏳' : '✕'} ${data.estado}
-                                    </div>
-                                    <div style="font-size: 13px; color: #6b7280;">
-                                        ${data.fecha_inicio_formatted} - ${data.fecha_fin_formatted}
+                            <div style="padding: 24px 28px; display: grid; gap: 12px;">
+
+                                <!-- Instructor -->
+                                <div style="background: #f8fafc; border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 14px;">
+                                    <div style="width: 42px; height: 42px; background: #e8f5e8; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;">👤</div>
+                                    <div>
+                                        <div style="font-size: 11px; color: #9ca3af; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">Instructor</div>
+                                        <div style="font-size: 15px; font-weight: 700; color: #1f2937;">${data.instructor_nombre}</div>
                                     </div>
                                 </div>
 
-                                <!-- Información -->
-                                <div style="display: grid; gap: 16px;">
-                                    <div style="border-bottom: 1px solid #e5e7eb; padding-bottom: 12px;">
-                                        <div style="font-size: 12px; color: #6b7280; margin-bottom: 4px; text-transform: uppercase; font-weight: 600;">Ficha</div>
-                                        <div style="font-size: 18px; font-weight: 700; color: #ec4899;">${data.ficha_numero}</div>
+                                <!-- Programa -->
+                                <div style="background: #f8fafc; border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 14px;">
+                                    <div style="width: 42px; height: 42px; background: #e8f5e8; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;">📚</div>
+                                    <div>
+                                        <div style="font-size: 11px; color: #9ca3af; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">Ficha</div>
+                                        <div style="font-size: 15px; font-weight: 700; color: #1f2937;">${data.ficha_numero}</div>
                                     </div>
+                                </div>
 
-                                    <div style="border-bottom: 1px solid #e5e7eb; padding-bottom: 12px;">
-                                        <div style="font-size: 12px; color: #6b7280; margin-bottom: 4px; text-transform: uppercase; font-weight: 600;">Instructor</div>
-                                        <div style="font-size: 16px; font-weight: 600; color: #1f2937;">${data.instructor_nombre}</div>
-                                    </div>
-
+                                <!-- Fila: Ambiente + Competencia -->
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                                     ${data.ambiente_nombre !== 'No disponible' ? `
-                                    <div style="border-bottom: 1px solid #e5e7eb; padding-bottom: 12px;">
-                                        <div style="font-size: 12px; color: #6b7280; margin-bottom: 4px; text-transform: uppercase; font-weight: 600;">Ambiente</div>
-                                        <div style="font-size: 16px; font-weight: 600; color: #1f2937;">${data.ambiente_nombre}</div>
-                                    </div>
-                                    ` : ''}
-
+                                    <div style="background: #f8fafc; border-radius: 12px; padding: 14px;">
+                                        <div style="font-size: 11px; color: #9ca3af; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Ambiente</div>
+                                        <div style="font-size: 14px; font-weight: 600; color: #1f2937;">🏫 ${data.ambiente_nombre}</div>
+                                    </div>` : ''}
                                     ${data.competencia_nombre !== 'No disponible' ? `
-                                    <div style="border-bottom: 1px solid #e5e7eb; padding-bottom: 12px;">
-                                        <div style="font-size: 12px; color: #6b7280; margin-bottom: 4px; text-transform: uppercase; font-weight: 600;">Competencia</div>
-                                        <div style="font-size: 16px; font-weight: 600; color: #1f2937;">${data.competencia_nombre}</div>
-                                    </div>
-                                    ` : ''}
+                                    <div style="background: #f8fafc; border-radius: 12px; padding: 14px;">
+                                        <div style="font-size: 11px; color: #9ca3af; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Competencia</div>
+                                        <div style="font-size: 14px; font-weight: 600; color: #1f2937;">🎯 ${data.competencia_nombre}</div>
+                                    </div>` : ''}
+                                </div>
 
-                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                                <!-- Fila: Fechas y Horario -->
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                                    <div style="background: #f8fafc; border-radius: 12px; padding: 14px;">
+                                        <div style="font-size: 11px; color: #9ca3af; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Período</div>
+                                        <div style="font-size: 13px; font-weight: 600; color: #1f2937;">📅 ${data.fecha_inicio_formatted}</div>
+                                        <div style="font-size: 12px; color: #6b7280; margin-top: 2px;">hasta ${data.fecha_fin_formatted}</div>
+                                    </div>
+                                    <div style="background: #f8fafc; border-radius: 12px; padding: 14px;">
+                                        <div style="font-size: 11px; color: #9ca3af; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Horario</div>
+                                        <div style="font-size: 13px; font-weight: 600; color: #1f2937;">⏰ ${data.hora_inicio} - ${data.hora_fin}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Footer -->
+                            <div style="padding: 16px 28px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                                <a href="${BASE_PATH}asignacion/edit/${data.id}" style="display: inline-flex; align-items: center; gap: 6px; color: #39A900; font-size: 14px; font-weight: 600; text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; transition: border-color 0.2s;" onmouseover="this.style.borderColor='#39A900'" onmouseout="this.style.borderColor='transparent'">✏️ Editar</a>
+                                <button onclick="document.getElementById('modalDetalle').remove()" style="background: #f3f4f6; color: #374151; border: none; padding: 10px 28px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#e5e7eb'" onmouseout="this.style.background='#f3f4f6'">Cerrar</button>
+                            </div>
+                        </div>
+                    </div>
+                    <style>
+                        @keyframes modalFadeIn { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+                    </style>
+                `;
+                document.body.insertAdjacentHTML('beforeend', modal);
+            })
+            .catch(error => {
+                console.error('Error completo:', error);
+                alert('Error al cargar los detalles de la asignación.\n\nDetalles técnicos:\n' + error.message + '\n\nRevisa la consola del navegador (F12) para más información.');
+            });
+    }
+
+    // ==========================================
+    // RENDERING OPTIMIZATIONS & FLUID ANIMATIONS
+    // ==========================================
+    document.addEventListener("DOMContentLoaded", () => {
+        // 1. Opciones del observador
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1 // 10% del elemento visible para activar
+        };
+
+        // 2. Crear el observador
+        const scrollObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    // Opcionalmente dejar de observar una vez animado
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        // 3. Seleccionar elementos a animar
+        const elementsToAnimate = document.querySelectorAll('.stat-card, .table-container, .table-section, .form-container, .profile-card, .profile-stats, .dashboard-header');
+        
+        // 4. Añadir clase base y observar
+        elementsToAnimate.forEach((el, index) => {
+            el.classList.add('animate-on-scroll');
+            // Añadir stagger delay para efecto escalonado si son elementos hermanos (ej: tarjetas)
+            if (el.classList.contains('stat-card')) {
+                const staggerIndex = (index % 5) + 1;
+                el.classList.add(`stagger-${staggerIndex}`);
+            }
+            scrollObserver.observe(el);
+        });
+    });
+</script>px;">
                                         <div>
                                             <div style="font-size: 12px; color: #6b7280; margin-bottom: 4px; text-transform: uppercase; font-weight: 600;">Hora Inicio</div>
                                             <div style="font-size: 16px; font-weight: 600; color: #1f2937;">⏰ ${data.hora_inicio}</div>
@@ -564,4 +642,41 @@
                 alert('Error al cargar los detalles de la asignación.\n\nDetalles técnicos:\n' + error.message + '\n\nRevisa la consola del navegador (F12) para más información.');
             });
     }
+
+    // ==========================================
+    // RENDERING OPTIMIZATIONS & FLUID ANIMATIONS
+    // ==========================================
+    document.addEventListener("DOMContentLoaded", () => {
+        // 1. Opciones del observador
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1 // 10% del elemento visible para activar
+        };
+
+        // 2. Crear el observador
+        const scrollObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    // Opcionalmente dejar de observar una vez animado
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        // 3. Seleccionar elementos a animar
+        const elementsToAnimate = document.querySelectorAll('.stat-card, .table-container, .table-section, .form-container, .profile-card, .profile-stats, .dashboard-header');
+        
+        // 4. Añadir clase base y observar
+        elementsToAnimate.forEach((el, index) => {
+            el.classList.add('animate-on-scroll');
+            // Añadir stagger delay para efecto escalonado si son elementos hermanos (ej: tarjetas)
+            if (el.classList.contains('stat-card')) {
+                const staggerIndex = (index % 5) + 1;
+                el.classList.add(`stagger-${staggerIndex}`);
+            }
+            scrollObserver.observe(el);
+        });
+    });
 </script>
